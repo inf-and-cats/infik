@@ -13,7 +13,7 @@ function ideView(code,opts){
     lines.appendChild(ln); });
   body.append(gut,lines); w.appendChild(body);
   const term=h("div",{class:"term"}); term.hidden=true; w.appendChild(term);
-  w.showRun=function(c){ const r=runPy(c==null?code:c,opts.input); showTerm(term,r); return r; };
+  w.showRun=function(c){ const r=runPy(c==null?code:c,opts.input,opts.steps?{steps:opts.steps}:undefined); showTerm(term,r); return r; };
   if(opts.run){ const b=h("button",{class:"run",type:"button"},I.play+"Запустить"); b.onclick=()=>w.showRun(); bar.appendChild(b); }
   w.lineEls=[...lines.children];
   return w;

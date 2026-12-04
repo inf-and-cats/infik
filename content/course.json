@@ -741,7 +741,59 @@
      "id": "e14",
      "task": 14,
      "title": "Системы счисления",
-     "paid": true
+     "paid": true,
+     "about": "Основание и алфавит, развёрнутая запись, цифры через % и //, int() и перевод циклом; три типа задания: неизвестная цифра, цифры в записи, подбор x.",
+     "lessons": [
+      {
+       "id": "e14l1",
+       "icon": "nspos",
+       "title": "Позиционная система",
+       "file": "content/e14/l1.json"
+      },
+      {
+       "id": "e14l2",
+       "icon": "nsdiv",
+       "title": "Цифры через % и //",
+       "file": "content/e14/l2.json"
+      },
+      {
+       "id": "e14l3",
+       "icon": "nsconv",
+       "title": "Перевод в Python",
+       "file": "content/e14/l3.json"
+      },
+      {
+       "id": "e14l4",
+       "icon": "nsx",
+       "title": "Тип 1. Неизвестная цифра",
+       "file": "content/e14/l4.json"
+      },
+      {
+       "id": "e14l5",
+       "icon": "nscnt",
+       "title": "Тип 2. Цифры в записи",
+       "file": "content/e14/l5.json"
+      },
+      {
+       "id": "e14l6",
+       "icon": "nsfind",
+       "title": "Тип 3. Подбираем x",
+       "file": "content/e14/l6.json"
+      },
+      {
+       "id": "e14l7",
+       "icon": "nsfunc",
+       "title": "Функция и ловушки",
+       "file": "content/e14/l7.json"
+      },
+      {
+       "id": "e14boss",
+       "icon": "nsboss",
+       "title": "Задача-босс",
+       "file": "content/e14/boss.json",
+       "boss": true
+      }
+     ]
     },
     {
      "id": "e15",

@@ -311,7 +311,9 @@ function parse(src){
     }
     return ops.length?{k:"cmp",first,ops,rest,line}:first;
   }
-  function bitor(){ return arith(); }
+  function bitor(){ let a=bitxor(); while(isOp("|")){ const t=next(); a={k:"bin",op:"|",a,b:bitxor(),line:t.line}; } return a; }
+  function bitxor(){ let a=bitand(); while(isOp("^")){ const t=next(); a={k:"bin",op:"^",a,b:bitand(),line:t.line}; } return a; } // задание 14: ловушка «^ вместо **»
+  function bitand(){ let a=arith(); while(isOp("&")){ const t=next(); a={k:"bin",op:"&",a,b:arith(),line:t.line}; } return a; }
   function arith(){ let a=term(); while(isOp("+")||isOp("-")){ const t=next(); a={k:"bin",op:t.v,a,b:term(),line:t.line}; } return a; }
   function term(){ let a=factor(); while(["*","/","//","%"].some(o=>isOp(o))){ const t=next(); a={k:"bin",op:t.v,a,b:factor(),line:t.line}; } return a; }
   function factor(){ if(isOp("-")||isOp("+")){ const t=next(); return {k:"unary",op:t.v,e:factor(),line:t.line}; } return power(); }
@@ -425,7 +427,8 @@ function runPy(code,input,opt){
   const inputs=Array.isArray(input)?input.slice():(input==null||input===""?[]:String(input).replace(/\n$/,"").split("\n"));
   let steps=0, depth=0, curLine=1;
   const write=s=>{ out.push(s); outLen+=s.length; if(outLen>LIMIT_OUT) throw new PyErr("TimeoutError","программа выводит слишком много. Возможно, цикл не заканчивается",curLine); };
-  const tick=()=>{ if(++steps>LIMIT_STEPS) throw new PyErr("TimeoutError","программа работает слишком долго. Возможно, цикл не заканчивается",curLine); };
+  const maxSteps=(opt&&opt.steps)||LIMIT_STEPS; // задание 14: перебор x до 3000 по числам из сотен цифр — шагу урока можно дать больше
+  const tick=()=>{ if(++steps>maxSteps) throw new PyErr("TimeoutError","программа работает слишком долго. Возможно, цикл не заканчивается",curLine); };
   const E=(type,msg)=>new PyErr(type,msg,null);
 
   /* --- операции --- */
@@ -444,8 +447,10 @@ function runPy(code,input,opt){
           case "%": if(y===0n) throw E("ZeroDivisionError","integer modulo by zero"); return modBig(x,y);
           case "**": if(y<0n){ if(x===0n) throw E("ZeroDivisionError","zero to a negative power"); return Math.pow(Number(x),Number(y)); }
             if(y>100000n||(x>1n||x<-1n)&&y*BigInt(x.toString(2).length)>400000n) throw E("OverflowError","слишком большое число"); return x**y;
+          case "^": return typeof a==="boolean"&&typeof b==="boolean"?a!==b:x^y; case "&": return typeof a==="boolean"&&typeof b==="boolean"?a&&b:x&y; case "|": return typeof a==="boolean"&&typeof b==="boolean"?a||b:x|y;
         }
       }
+      if(op==="^"||op==="&"||op==="|") throw E("TypeError","unsupported operand type(s) for "+op+": '"+tname(a)+"' and '"+tname(b)+"'");
       const x=toF(a), y=toF(b);
       switch(op){
         case "+": return x+y; case "-": return x-y; case "*": return x*y;
@@ -672,7 +677,10 @@ function runPy(code,input,opt){
     A.setheading.name="setheading"; A.seth=A.setheading;
     return TT.mod=new PyModule("turtle",A);
   }
-  function getModule(name){ if(name==="itertools") return itertoolsMod; if(name==="turtle") return turtleMod(); throw E("ModuleNotFoundError","No module named '"+name+"'"); }
+  /* --- string (задание 14 ЕГЭ): строки цифр и латинских букв для алфавита системы счисления --- */
+  const stringMod=new PyModule("string",{digits:"0123456789",ascii_lowercase:"abcdefghijklmnopqrstuvwxyz",ascii_uppercase:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    ascii_letters:"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",hexdigits:"0123456789abcdefABCDEF",octdigits:"01234567"});
+  function getModule(name){ if(name==="itertools") return itertoolsMod; if(name==="turtle") return turtleMod(); if(name==="string") return stringMod; throw E("ModuleNotFoundError","No module named '"+name+"'"); }
   const B={
     print:(a,kw)=>{ let sep=" ", end="\n";
       for(const k in kw){ if(k!=="sep"&&k!=="end") throw E("TypeError","print() got an unexpected keyword argument '"+k+"'"); }
