@@ -1,0 +1,269 @@
+{
+ "id": "e13l4",
+ "title": "Модуль ipaddress",
+ "steps": [
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Модуль ipaddress",
+   "text": [
+    "В Python есть встроенный модуль <span class=\"nw\"><code>ipaddress</code>.</span> Ставить ничего не нужно, на экзамене он тоже есть.",
+    "Подключаем его в первой строке: <span class=\"nw\"><code>from ipaddress import *</code>.</span> Звёздочка значит «взять из модуля всё»."
+   ]
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Сеть: ip_network",
+   "text": [
+    "Функция <code>ip_network</code> создаёт сеть по адресу и маске. Адрес и маску пишем одной строкой через косую черту. Попробуем пример из прошлого урока: запусти программу."
+   ],
+   "code": "from ipaddress import *\nnet = ip_network('192.168.159.86/255.255.252.0')\nprint(net)",
+   "run": true
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Программа упала с ошибкой «has host bits set». Почему?",
+   "options": [
+    "В маске ошибка",
+    "Мы дали адрес компьютера, а функция ждёт адрес сети",
+    "Модуль ipaddress не подключён",
+    "Маску нельзя писать через точки"
+   ],
+   "answer": 1,
+   "why": "«Has host bits set» значит «в номере узла есть единицы». Функция ждёт адрес самой сети, а мы дали адрес компьютера. В ЕГЭ всегда дают адрес узла."
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "strict=False",
+   "text": [
+    "Разрешим функции самой обнулить номер узла: добавим <span class=\"nw\"><code>strict=False</code>,</span> по-русски «нестрого». Запусти: ответы совпадут с тем, что мы считали руками."
+   ],
+   "code": "from ipaddress import *\nnet = ip_network('192.168.159.86/255.255.252.0', strict=False)\nprint(net.network_address)\nprint(net.broadcast_address)\nprint(net.netmask)\nprint(net.num_addresses)",
+   "run": true,
+   "defs": [
+    {
+     "term": "<code>net.network_address</code>",
+     "text": "адрес сети"
+    },
+    {
+     "term": "<code>net.broadcast_address</code>",
+     "text": "широковещательный адрес"
+    },
+    {
+     "term": "<code>net.netmask</code>",
+     "text": "маска"
+    },
+    {
+     "term": "<code>net.num_addresses</code>",
+     "text": "сколько всего адресов в сети"
+    }
+   ]
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Как получить широковещательный адрес сети net?",
+   "options": [
+    {
+     "code": "net.network_address"
+    },
+    {
+     "code": "net.netmask"
+    },
+    {
+     "code": "net.broadcast_address"
+    },
+    {
+     "code": "net.num_addresses"
+    }
+   ],
+   "answer": 2,
+   "why": "Broadcast — «широковещание». Широковещательный адрес: <span class=\"nw\"><code>net.broadcast_address</code>.</span>"
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Короткая запись тоже работает",
+   "text": [
+    "Маску можно писать короткой записью: <code>ip_network('192.168.159.86/22', strict=False)</code> даст ту же сеть.",
+    "Функция возвращает объект типа <span class=\"nw\"><code>IPv4Network</code>.</span> Можно писать и <span class=\"nw\"><code>IPv4Network('192.168.159.86/22', strict=False)</code>,</span> это одно и то же. Мы будем писать <span class=\"nw\"><code>ip_network</code>,</span> так короче."
+   ],
+   "code": "from ipaddress import *\nnet = ip_network('192.168.159.86/22', strict=False)\nprint(net)\nprint(net.netmask)",
+   "run": true
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Адрес: IPv4Address",
+   "text": [
+    "Адреса, которые выдаёт сеть, — объекты типа <span class=\"nw\"><code>IPv4Address</code>.</span> С адресом работают почти как с числом: прибавляют, вычитают, сравнивают.",
+    "<code>int(ip)</code> превращает адрес в одно число, а <code>bin()</code> показывает те самые 32 бита подряд. Единиц в приставке <code>0b</code> нет, поэтому <code>count('1')</code> честно считает единицы адреса."
+   ],
+   "code": "from ipaddress import *\nip = IPv4Address('192.168.1.15')\nprint(ip + 1)\nprint(ip - 15)\nprint(int(ip))\nprint(bin(int(ip)))\nprint(bin(int(ip)).count('1'))",
+   "run": true
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Что выведет программа?",
+   "options": [
+    "192.168.156.256",
+    "192.168.156.0",
+    "192.168.157.0",
+    "Ошибку"
+   ],
+   "answer": 2,
+   "why": "Прибавление само переходит через октет: после 192.168.156.255 идёт 192.168.157.0.",
+   "code": "from ipaddress import *\nip = IPv4Address('192.168.156.255')\nprint(ip + 1)"
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Перебор всех адресов сети",
+   "text": [
+    "Сеть можно перебрать циклом <span class=\"nw\"><code>for</code>.</span> Возьмём маленькую сеть с маской 255.255.255.248, в ней <span class=\"nw\"><code>2<sup>3</sup> = 8</code> </span>адресов. Запусти.",
+    "Цикл проходит все адреса, включая адрес сети и широковещательный. Если нужны только адреса для компьютеров, перебирают <span class=\"nw\"><code>net.hosts()</code>:</span> там первого и последнего нет."
+   ],
+   "code": "from ipaddress import *\nnet = ip_network('192.168.1.40/255.255.255.248', strict=False)\nfor ip in net:\n    print(ip)",
+   "run": true
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Сколько строк выведет программа?",
+   "options": [
+    "8",
+    "7",
+    "6",
+    "248"
+   ],
+   "answer": 2,
+   "why": "<code>net.hosts()</code> пропускает адрес сети и широковещательный: <span class=\"nw\"><code>8 − 2 = 6</code>.</span>",
+   "code": "from ipaddress import *\nnet = ip_network('192.168.1.40/255.255.255.248', strict=False)\nfor ip in net.hosts():\n    print(ip)"
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Ответ без точек и сумма октетов",
+   "text": [
+    "В ЕГЭ адрес просят записать одним числом: без разделителей или как сумму октетов. Сначала превращаем адрес в строку через <span class=\"nw\"><code>str()</code>,</span> дальше обычная работа со строками.",
+    "После <code>split('.')</code> октеты лежат в списке строками: <span class=\"nw\"><code>['192', '168', '1', '15']</code>.</span> Строки складывать нельзя, сначала каждую переводим в число через <span class=\"nw\"><code>int()</code>.</span>"
+   ],
+   "defs": [
+    {
+     "term": "Адрес без разделителей",
+     "text": "<code>str(ip).replace('.', '')</code>"
+    },
+    {
+     "term": "Список октетов",
+     "text": "<code>str(ip).split('.')</code>"
+    },
+    {
+     "term": "Сумма октетов",
+     "text": "<code>a = str(ip).split('.')</code><br><code>int(a[0]) + int(a[1]) + int(a[2]) + int(a[3])</code>"
+    }
+   ],
+   "code": "from ipaddress import *\nip = IPv4Address('192.168.1.15')\nprint(str(ip).replace('.', ''))\nprint(str(ip).split('.'))\na = str(ip).split('.')\nprint(int(a[0]) + int(a[1]) + int(a[2]) + int(a[3]))",
+   "run": true
+  },
+  {
+   "type": "bug",
+   "kind": "Найди ошибку",
+   "title": "Программа должна вывести сумму октетов 336, а выводит 951061350. Найди строку с ошибкой",
+   "code": "from ipaddress import *\nip = IPv4Address('95.106.135.0')\na = str(ip).split('.')\nprint(a[0] + a[1] + a[2] + a[3])",
+   "bug": 4,
+   "why": "Октеты в списке — строки, и плюс их склеивает: <code>'95' + '106'</code> даёт <span class=\"nw\"><code>'95106'</code>.</span> Каждый октет сначала переводим: <span class=\"nw\"><code>int(a[0]) + int(a[1]) + …</code>.</span>"
+  },
+  {
+   "type": "ns",
+   "mode": "code",
+   "kind": "Собери программу",
+   "title": "Собери программу: сумма октетов адреса сети 192.168.159.86, маска 255.255.252.0",
+   "why": "Сеть со strict=False, берём адрес сети, режем на октеты и складываем числа: <span class=\"nw\"><code>192 + 168 + 156 + 0 = 516</code>.</span>",
+   "head": [
+    "from ipaddress import *"
+   ],
+   "slots": [
+    {
+     "ind": 0,
+     "ans": [
+      "net =",
+      "ip_network(",
+      "'192.168.159.86/255.255.252.0'",
+      ", strict=False)"
+     ],
+     "label": "сеть"
+    },
+    {
+     "ind": 0,
+     "ans": [
+      "ip =",
+      "net.network_address"
+     ],
+     "label": "нужный адрес"
+    },
+    {
+     "ind": 0,
+     "ans": [
+      "a = str(ip).split('.')"
+     ],
+     "label": "октеты"
+    },
+    {
+     "ind": 0,
+     "ans": [
+      "print(",
+      "int(a[0]) + int(a[1]) + int(a[2]) + int(a[3])",
+      ")"
+     ],
+     "label": "сумма"
+    }
+   ],
+   "chips": [
+    "net =",
+    "ip_network(",
+    ", strict=False)",
+    ")",
+    "'192.168.159.86/255.255.252.0'",
+    "ip =",
+    "net.network_address",
+    "net.broadcast_address",
+    "a = str(ip).split('.')",
+    "print(",
+    "int(a[0]) + int(a[1]) + int(a[2]) + int(a[3])",
+    "a[0] + a[1] + a[2] + a[3]"
+   ],
+   "expect": "516",
+   "traps": [
+    {
+     "re": "ip_network\\('[\\d./]+'\\)",
+     "msg": "Без strict=False программа упадёт: мы даём адрес компьютера, а не адрес сети."
+    },
+    {
+     "re": "print\\(a\\[0\\]",
+     "msg": "Октеты — строки: без int() они склеятся."
+    },
+    {
+     "re": "broadcast",
+     "msg": "Нужен адрес сети: network_address."
+    }
+   ]
+  },
+  {
+   "type": "parsons",
+   "kind": "Собери программу",
+   "title": "Расставь строки: широковещательный адрес 185.249.55.138, маска 255.255.192.0, без разделителей",
+   "lines": [
+    "net = ip_network('185.249.55.138/255.255.192.0', strict=False)",
+    "from ipaddress import *",
+    "print(str(ip).replace('.', ''))",
+    "ip = net.broadcast_address"
+   ],
+   "expect": "18524963255\n",
+   "why": "Подключаем модуль, создаём сеть, берём широковещательный адрес и убираем точки. Вывод: 1852496325."
+  }
+ ]
+}

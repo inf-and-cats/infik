@@ -18,6 +18,15 @@ const LESSON_SPR = {
  even:["..........",".LL....LL.",".LL....LL.","..........",".LL....LL.",".LL....LL.","..........",".KK.......",".KK.......",".........."],
  tools:["..........","W........W","W........W","W..L..L..W","W...LL...W","W...LL...W","W..L..L..W","W........W","W........W",".........."],
  compare:["..........","....LL....","...LL.....","..LL..WWWW",".LL.......","..LL..WWWW","...LL.....","....LL....","..........",".........."],
+ /* задание 13 (IP-адреса и маски) */
+ ipaddr:["..........","WWW.WWWW..",".W..W...W.",".W..W...W.",".W..WWWW..",".W..W.....","WWW.W.....","..........","L.L.L.L...",".........."],
+ ipmask:["..........","....N.....","LLLLNPPPPP","LLLLNPPPPP","LLLLNPPPPP","LLLLNPPPPP","....N.....","..........","WW.W.W.WW.",".........."],
+ ipbcast:["..........","K........K",".K..WW..K.","K..WWWW..K",".K..WW..K.","K...WW...K","....WW....","....WW....","..WWWWWW..",".........."],
+ ippy:["..........",".PPPP.....",".P..P.....",".PPPP.L..L",".P....L..L",".P.....LLL",".P.......L",".......LL.","..........",".........."],
+ iptype:["..........",".WWWWWWWW.",".W......W.",".WWWWWWWW.","..........","...LLLL...","..........",".WWWWWWWW.",".W..KK..W.",".WWWWWWWW."],
+ ipcount:["..........",".W..WWW...","WW..W.W.K.",".W..W.W.K.",".W..W.WKKK",".W..WWW.K.","WWW.....K.","..........","LLLLLLLLLL",".........."],
+ ipfind:["LLLLLL....","..........","..WWWW....",".W....W...",".W.LL.W...",".W.LL.W...",".W....W...","..WWWW....","......LL..",".......LL."],
+ ipboss:["L.L.L.L...","LLLLLLL...","LLLLLLL...","..........",".W..WWW...","WW....W...",".W..WWW...",".W....W...","WWW.WWW...",".........."],
  /* задание 14 (Системы счисления) */
  nspos:["..........",".W..WWW...","WW..W.W...",".W..W.W...",".W..W.W...",".W..W.W...","WWW.WWW...","......LLL.","........L.",".......L.."],
  nsdiv:["..........","KK.....W..","KK....W...",".....W....","....W.....","...W......","..W.....LL",".W......LL","..........",".........."],
@@ -132,6 +141,7 @@ const MOD_ART = {
  m7:["................","................",".NNNNNNNNNNNNNN.","NWWWWWWWWWWWWWWN","NWWDWWDDWWWDDWWN","NWDWDWDWDWDWWWWN","NWDDDWDDWWDWWWWN","NWDWDWDWDWDWWWWN","NWDWDWDDWWWDDWWN","NWWWWWWWWWWWWWWN","NWWWWWWWWWWWWWWN",".NNNNNNNNNNNNNN.","...NNN..........","...N............","................","................"],
  m8:["....NNNNNN......","..NNNWWWWNNN....","..NDNNNNNNDN....","..NDWWWWWWDN....","..NDKKWNNNDN....","..NDKKWWWWDN....","..NDWWWWWWDN....","..NDLLWNNNDN....","..NDLLWWWWDN....","..NDWWWWWWDN....","..NDKKWNNNDN....","..NDKKWWWWDN....","..NDWWWWWWDN....","..NDDDDDDDDN....","..NNNNNNNNNN....","................"],
  e1:["...........NNN..","..NNN.....NWKKN.",".NWLLN..DDNKKKN.",".NLLLNDD..NKKKN.",".NLLLN.....NNN..","..NNND....D.D...","...D..DNNN..D...","...D..NWCCN..D..","..D...NCCCN..D..","..D...NCCCN..D..",".NNN.D.NNNDDNNN.","NWOON......NWLLN","NOOONDDDDDDNLLLN","NOOON......NLLLN",".NNN........NNN.","................"],
+ e13:["................",".NNNNNNNNNNNNN..",".NWWWWWWWWWWWN..",".NWDDDWDDDDWWN..",".NWWDWWDWWWDWN..",".NWWDWWDWWWDWN..",".NWWDWWDDDDWWN..",".NWWDWWDWWWWWN..",".NWDDDWDWWWWWN..",".NWWWWWWWWWWWN..",".NNNNNNNNNNNNN..","......NNN.......","....NNNNNNN.....","LLL.KKK.LLL.CCC.","LLL.KKK.LLL.CCC.","................"],
  e14:["................","...NNNNNNNNNNNNN","...NWWWWWWWWWWWN","...NWWDWWWWDDWWN","...NWDDWWWDWWDWN","...NWWDWWWDWWDWN","...NWWDWWWDDDDWN","...NWWDWWWDWWDWN","...NWWDWWWDWWDWN","...NWDDDWWDWWDWN","...NWWWWWNNNNNNN","...NNNNNNNLKLKKN",".........NKKLKLN",".........NLKLKKN",".........NLKLKKN",".........NNNNNNN"],
  e6:["................","......NNNN......",".....NCCCCN.....",".....NNCCNN.....","..NN.NDDDDN.NN..","..NCNDPPPPDNCN..","..NNDPDDDDPDNN..","...NDPDPPDPDN...","...NDDPPPPDDN...","...NDPDPPDPDN...","..NNDPDDDDPDNN..","..NCNDPPPPDNCN..","..NN.NDDDDN.NN..","......NCCN......",".......NN.......","................"],
  e18:["NNNNNNNNNNNNNNNN", "NPPPPNPPPPNWWWWN", "NPPPPNPPPPNWLLWN", "NPPPPNPPPPNWLLWN", "NPPPPNPPPPNWWWWN", "NNNNNKNNNNKKKKKK", "NWWWWKPPPPNWWWWN", "NWLLWKPPPPNWLLWN", "NWLLWKPPPPNWLLWN", "NWWWWKPPPPNWWWWN", "NNNNNKNNNNNNNNNN", "NWWWWNPPPPNPPPPN", "NWLLWNPPPPNPPPPN", "NWLLWNPPPPNPPPPN", "NWWWWNPPPPNPPPPN", "NNNNNNNNNNNNNNNN"],

@@ -735,7 +735,59 @@
      "id": "e13",
      "task": 13,
      "title": "IP-адреса и маски",
-     "paid": true
+     "paid": true,
+     "about": "IP-адрес и маска по битам, поразрядная конъюнкция, адрес сети и широковещательный адрес; модуль ipaddress и четыре типа задания: адрес сети, наибольший адрес, подсчёт адресов, неизвестная маска.",
+     "lessons": [
+      {
+       "id": "e13l1",
+       "icon": "ipaddr",
+       "title": "IP-адрес и октеты",
+       "file": "content/e13/l1.json"
+      },
+      {
+       "id": "e13l2",
+       "icon": "ipmask",
+       "title": "Маска и конъюнкция",
+       "file": "content/e13/l2.json"
+      },
+      {
+       "id": "e13l3",
+       "icon": "ipbcast",
+       "title": "Адрес сети и широковещательный",
+       "file": "content/e13/l3.json"
+      },
+      {
+       "id": "e13l4",
+       "icon": "ippy",
+       "title": "Модуль ipaddress",
+       "file": "content/e13/l4.json"
+      },
+      {
+       "id": "e13l5",
+       "icon": "iptype",
+       "title": "Типы 1 и 2. Нужный адрес",
+       "file": "content/e13/l5.json"
+      },
+      {
+       "id": "e13l6",
+       "icon": "ipcount",
+       "title": "Тип 3. Подсчёт адресов",
+       "file": "content/e13/l6.json"
+      },
+      {
+       "id": "e13l7",
+       "icon": "ipfind",
+       "title": "Тип 4. Маска неизвестна",
+       "file": "content/e13/l7.json"
+      },
+      {
+       "id": "e13boss",
+       "icon": "ipboss",
+       "title": "Задача-босс",
+       "file": "content/e13/boss.json",
+       "boss": true
+      }
+     ]
     },
     {
      "id": "e14",

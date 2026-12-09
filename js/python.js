@@ -16,6 +16,12 @@ function PyFunc(def,closure){ this.def=def; this.closure=closure; this.name=def.
 function PyMethod(self,name,fn){ this.self=self; this.name=name; this.fn=fn; }
 function PyModule(name,attrs){ this.name=name; this.attrs=attrs; }
 function PyIterObj(cls,items){ this.cls=cls; this.items=items; this.i=0; }
+/* модуль ipaddress (задание 13 ЕГЭ): адрес — 32 бита одним BigInt, сеть — адрес сети и длина маски; перебор сети ленивый */
+function PyIPv4(v){ this.v=v; }                 // IPv4Address
+function PyNet4(a,p){ this.a=a; this.p=p; }     // IPv4Network: a — адрес сети, p — сколько единиц в маске
+function PyGen(name,next){ this.name=name; this.next=next; } // генератор net.hosts()
+const ipDot=v=>[24n,16n,8n,0n].map(s=>String((v>>s)&255n)).join(".");
+const ipMaskOf=p=>p?((1n<<32n)-1n)^((1n<<BigInt(32-p))-1n):0n;
 const PY_NONE=null;
 
 function tname(v){
@@ -25,6 +31,7 @@ function tname(v){
   if(v instanceof PyType) return "type"; if(v instanceof PyFunc) return "function";
   if(v instanceof PyBuiltin||v instanceof PyMethod) return "builtin_function_or_method";
   if(v instanceof PyModule) return "module"; if(v instanceof PyIterObj) return v.cls;
+  if(v instanceof PyIPv4) return "IPv4Address"; if(v instanceof PyNet4) return "IPv4Network"; if(v instanceof PyGen) return "generator";
   return "object";
 }
 const isInt=v=>typeof v==="bigint"||typeof v==="boolean";
@@ -64,9 +71,11 @@ function pyRepr(v){
   if(v instanceof PyMethod) return "<built-in method "+v.name+" of "+tname(v.self)+" object at 0x7f3a2c1b4e00>";
   if(v instanceof PyModule) return "<module '"+v.name+"' (built-in)>";
   if(v instanceof PyIterObj) return "<itertools."+v.cls+" object at 0x7f3a2c1b4e00>";
+  if(v instanceof PyIPv4) return "IPv4Address('"+ipDot(v.v)+"')"; if(v instanceof PyNet4) return "IPv4Network('"+ipDot(v.a)+"/"+v.p+"')";
+  if(v instanceof PyGen) return "<generator object "+v.name+" at 0x7f3a2c1b4e00>";
   return "<object>";
 }
-const pyStr=v=>typeof v==="string"?v:pyRepr(v);
+const pyStr=v=>typeof v==="string"?v:v instanceof PyIPv4?ipDot(v.v):v instanceof PyNet4?ipDot(v.a)+"/"+v.p:pyRepr(v);
 function truthy(v){
   switch(typeof v){ case "bigint": return v!==0n; case "number": return v!==0; case "boolean": return v; case "string": return v.length>0; }
   if(v===null) return false;
@@ -460,6 +469,7 @@ function runPy(code,input,opt){
         case "**": if(x===0&&y<0) throw E("ZeroDivisionError","zero to a negative power"); { const r=Math.pow(x,y); if(!Number.isFinite(r)&&Number.isFinite(x)&&Number.isFinite(y)) throw E("OverflowError","(34, 'Numerical result out of range')"); return r; }
       }
     }
+    if((op==="+"||op==="-")&&a instanceof PyIPv4&&isInt(b)&&typeof b!=="boolean") return ipAddr(op==="+"?a.v+b:a.v-b);
     const ta=tname(a), tb=tname(b);
     if(op==="+"){
       if(typeof a==="string"&&typeof b==="string") return a+b;
@@ -482,6 +492,8 @@ function runPy(code,input,opt){
     throw E("TypeError","unsupported operand type(s) for "+sym+": '"+ta+"' and '"+tb+"'");
   }
   function eq(a,b){
+    if(a instanceof PyIPv4&&b instanceof PyIPv4) return a.v===b.v;
+    if(a instanceof PyNet4&&b instanceof PyNet4) return a.a===b.a&&a.p===b.p;
     if(isNum(a)&&isNum(b)){ if(isInt(a)&&isInt(b)) return toBig(a)===toBig(b); return toF(a)===toF(b); }
     if(typeof a==="string"||typeof b==="string") return a===b;
     if(a===null||b===null) return a===b;
@@ -490,6 +502,8 @@ function runPy(code,input,opt){
     return a===b;
   }
   function lt(a,b,op,sw){
+    if(a instanceof PyIPv4&&b instanceof PyIPv4) return a.v<b.v;
+    if(a instanceof PyNet4&&b instanceof PyNet4) return a.a<b.a||(a.a===b.a&&a.p<b.p);
     if(isNum(a)&&isNum(b)){ if(isInt(a)&&isInt(b)) return toBig(a)<toBig(b); return toF(a)<toF(b); }
     if(typeof a==="string"&&typeof b==="string") return a<b;
     if((a instanceof PyList&&b instanceof PyList)||(a instanceof PyTuple&&b instanceof PyTuple)){
@@ -509,6 +523,7 @@ function runPy(code,input,opt){
     }
   }
   function contains(c,x){
+    if(c instanceof PyNet4){ if(!(x instanceof PyIPv4)) throw E("AttributeError","'"+tname(x)+"' object has no attribute '_version'"); return (x.v&ipMaskOf(c.p))===c.a; }
     if(typeof c==="string"){ if(typeof x!=="string") throw E("TypeError","'in <string>' requires string as left operand, not "+tname(x)); return c.includes(x); }
     if(c instanceof PyList||c instanceof PyTuple) return c.items.some(v=>eq(v,x));
     if(c instanceof PyRange){ if(!isInt(x)) return false; const v=toBig(x); if(c.s>0n?(v<c.a||v>=c.b):(v>c.a||v<=c.b)) return false; return (v-c.a)%c.s===0n; }
@@ -518,6 +533,8 @@ function runPy(code,input,opt){
     if(typeof v==="string") return Array.from(v)[Symbol.iterator]();
     if(v instanceof PyList){ let i=0; return {next:()=>i<v.items.length?{value:v.items[i++],done:false}:{done:true},[Symbol.iterator](){return this;}}; }
     if(v instanceof PyTuple) return v.items[Symbol.iterator]();
+    if(v instanceof PyNet4){ let c=v.a; const end=v.a+(1n<<BigInt(32-v.p)); return {next:()=>c<end?{value:new PyIPv4(c++),done:false}:{done:true},[Symbol.iterator](){return this;}}; }
+    if(v instanceof PyGen) return {next:v.next,[Symbol.iterator](){return this;}};
     if(v instanceof PyIterObj) return {next:()=>v.i<v.items.length?{value:v.items[v.i++],done:false}:{done:true},[Symbol.iterator](){return this;}};
     if(v instanceof PyRange){ let c=v.a; return {next:()=>((v.s>0n?c<v.b:c>v.b)?{value:(c+=v.s)-v.s,done:false}:{done:true}),[Symbol.iterator](){return this;}}; }
     throw E("TypeError","'"+tname(v)+"' object is not iterable");
@@ -525,6 +542,7 @@ function runPy(code,input,opt){
   const toArray=v=>{ const a=[]; for(const x of iterate(v)){ tick(); a.push(x); } return a; };
   function index(obj,idx){
     if(idx&&idx.k==="sliceval") return slice(obj,idx);
+    if(obj instanceof PyNet4&&isInt(idx)){ const n=1n<<BigInt(32-obj.p); let i=toBig(idx); if(i<0n) i+=n; if(i<0n||i>=n) throw E("IndexError","address out of range"); return new PyIPv4(obj.a+i); }
     if(typeof obj==="string"||obj instanceof PyList||obj instanceof PyTuple){
       const tn=tname(obj);
       if(!isInt(idx)) throw E("TypeError",tn==="str"?"string indices must be integers, not '"+tname(idx)+"'":tn+" indices must be integers or slices, not "+tname(idx));
@@ -581,7 +599,7 @@ function runPy(code,input,opt){
     if(base!=null){ if(typeof v!=="string") throw E("TypeError","int() can't convert non-string with explicit base"); const b=Number(toBig(base)); const s=v.trim().replace(/_/g,"").toLowerCase().replace(b===2?/^0b/:b===8?/^0o/:b===16?/^0x/:/^$/,""); const digits="0123456789abcdefghijklmnopqrstuvwxyz".slice(0,b);
       const neg=s.startsWith("-"); const body=s.replace(/^[+-]/,""); if(!body||[...body].some(c=>!digits.includes(c))) throw E("ValueError","invalid literal for int() with base "+b+": "+strRepr(v));
       let r=0n; for(const c of body) r=r*BigInt(b)+BigInt(digits.indexOf(c)); return neg?-r:r; }
-    if(typeof v==="bigint") return v; if(typeof v==="boolean") return v?1n:0n;
+    if(typeof v==="bigint") return v; if(typeof v==="boolean") return v?1n:0n; if(v instanceof PyIPv4) return v.v;
     if(typeof v==="number"){ if(!Number.isFinite(v)) throw E(Number.isNaN(v)?"ValueError":"OverflowError",Number.isNaN(v)?"cannot convert float NaN to integer":"cannot convert float infinity to integer"); return BigInt(Math.trunc(v)); }
     if(typeof v==="string"){ const s=v.trim(); if(/^[+-]?\d+(_\d+)*$/.test(s)) return BigInt(s.replace(/_/g,"")); throw E("ValueError","invalid literal for int() with base 10: "+strRepr(v)); }
     throw E("TypeError","int() argument must be a string, a bytes-like object or a real number, not '"+tname(v)+"'");
@@ -680,7 +698,50 @@ function runPy(code,input,opt){
   /* --- string (задание 14 ЕГЭ): строки цифр и латинских букв для алфавита системы счисления --- */
   const stringMod=new PyModule("string",{digits:"0123456789",ascii_lowercase:"abcdefghijklmnopqrstuvwxyz",ascii_uppercase:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",
     ascii_letters:"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",hexdigits:"0123456789abcdefABCDEF",octdigits:"01234567"});
-  function getModule(name){ if(name==="itertools") return itertoolsMod; if(name==="turtle") return turtleMod(); if(name==="string") return stringMod; throw E("ModuleNotFoundError","No module named '"+name+"'"); }
+  /* --- ipaddress (задание 13 ЕГЭ): ip_network, ip_address, IPv4Address, IPv4Network --- */
+  function ipAddr(r){ if(r<0n) throw E("AddressValueError",r+" (< 0) is not permitted as an IPv4 address"); if(r>=(1n<<32n)) throw E("AddressValueError",r+" (>= 2**32) is not permitted as an IPv4 address"); return new PyIPv4(r); }
+  function ipParse(s){ if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) return null; const o=s.split(".").map(Number); if(o.some(x=>x>255)||s.split(".").some(x=>x.length>1&&x[0]==="0")) return null; return o.reduce((a,x)=>a*256n+BigInt(x),0n); }
+  function ipAddrArg(v,fn){ if(v instanceof PyIPv4) return v; if(isInt(v)&&typeof v!=="boolean") return ipAddr(toBig(v)); if(typeof v==="string"){ const r=ipParse(v); if(r!=null) return new PyIPv4(r); throw E(fn==="ip_address"?"ValueError":"AddressValueError",fn==="ip_address"?strRepr(v)+" does not appear to be an IPv4 or IPv6 address":"Expected 4 octets in "+strRepr(v)); }
+    throw E(fn==="ip_address"?"ValueError":"AddressValueError",(fn==="ip_address"?pyRepr(v)+" does not appear to be an IPv4 or IPv6 address":"Expected 4 octets in "+pyRepr(v))); }
+  function ipNetArg(v,kw,fn){
+    for(const k in kw) if(k!=="strict") throw E("TypeError",fn+"() got an unexpected keyword argument '"+k+"'"+(/^stri|^stict|^srict/.test(k)?". Did you mean 'strict'?":""));
+    const strict="strict" in kw?truthy(kw.strict):true;
+    if(v instanceof PyIPv4) return new PyNet4(v.v,32);
+    if(isInt(v)&&typeof v!=="boolean") return new PyNet4(ipAddr(toBig(v)).v,32);
+    const bad=()=>E("ValueError",strRepr(String(v))+" does not appear to be an IPv4 or IPv6 network");
+    if(typeof v!=="string") throw E("ValueError",pyRepr(v)+" does not appear to be an IPv4 or IPv6 network");
+    const parts=v.split("/"); if(parts.length>2) throw bad();
+    const a=ipParse(parts[0]); if(a==null) throw bad();
+    let p=32;
+    if(parts.length===2){ const m=parts[1];
+      if(/^\d{1,2}$/.test(m)){ p=Number(m); if(p>32) throw bad(); }
+      else { const mv=ipParse(m); if(mv==null) throw bad(); let k=-1; for(let q=0;q<=32;q++){ if(ipMaskOf(q)===mv){ k=q; break; } }
+        if(k<0) for(let q=0;q<=32;q++){ if((ipMaskOf(q)^((1n<<32n)-1n))===mv){ k=q; break; } }
+        if(k<0) throw bad(); p=k; } }
+    const mask=ipMaskOf(p);
+    if((a&mask)!==a&&strict) throw E("ValueError",ipDot(a)+"/"+p+" has host bits set");
+    return new PyNet4(a&mask,p);
+  }
+  const T_IPA=new PyType("ipaddress.IPv4Address",a=>{ argc("IPv4Address",a,1,1); return ipAddrArg(a[0],"IPv4Address"); });
+  const T_IPN=new PyType("ipaddress.IPv4Network",(a,kw)=>{ argc("IPv4Network",a,1,1); return ipNetArg(a[0],kw,"IPv4Network"); });
+  TYPES.IPv4Address=T_IPA; TYPES.IPv4Network=T_IPN;
+  const ipaddressMod=new PyModule("ipaddress",{
+    ip_network:new PyBuiltin("ip_network",(a,kw)=>{ argc("ip_network",a,1,1); return ipNetArg(a[0],kw,"ip_network"); }),
+    ip_address:new PyBuiltin("ip_address",a=>{ argc("ip_address",a,1,1); return ipAddrArg(a[0],"ip_address"); }),
+    IPv4Address:T_IPA, IPv4Network:T_IPN});
+  function netAttr(n,name){
+    const size=1n<<BigInt(32-n.p), last=n.a+size-1n;
+    switch(name){
+      case "network_address": return new PyIPv4(n.a); case "broadcast_address": return new PyIPv4(last);
+      case "netmask": return new PyIPv4(ipMaskOf(n.p)); case "hostmask": return new PyIPv4(ipMaskOf(n.p)^((1n<<32n)-1n));
+      case "num_addresses": return size; case "prefixlen": return BigInt(n.p);
+      case "with_netmask": return ipDot(n.a)+"/"+ipDot(ipMaskOf(n.p)); case "with_prefixlen": return ipDot(n.a)+"/"+n.p;
+      case "hosts": return new PyMethod(n,"hosts",a=>{ argc("hosts",a,0,0); let c=n.p>=31?n.a:n.a+1n; const end=n.p>=31?last:last-1n;
+        return new PyGen("_BaseNetwork.hosts",()=>c<=end?{value:new PyIPv4(c++),done:false}:{done:true}); });
+    }
+    throw E("AttributeError","'IPv4Network' object has no attribute '"+name+"'");
+  }
+  function getModule(name){ if(name==="ipaddress") return ipaddressMod; if(name==="itertools") return itertoolsMod; if(name==="turtle") return turtleMod(); if(name==="string") return stringMod; throw E("ModuleNotFoundError","No module named '"+name+"'"); }
   const B={
     print:(a,kw)=>{ let sep=" ", end="\n";
       for(const k in kw){ if(k!=="sep"&&k!=="end") throw E("TypeError","print() got an unexpected keyword argument '"+k+"'"); }
@@ -700,7 +761,7 @@ function runPy(code,input,opt){
     pow:(a)=>{ argc("pow",a,2,3); if(a.length===3) return modBig(toBig(a[0])**toBig(a[1]),toBig(a[2])); return binop("**",a[0],a[1]); },
     ord:(a)=>{ argc("ord",a,1,1); if(typeof a[0]!=="string"||Array.from(a[0]).length!==1) throw E("TypeError","ord() expected a character, but string of length "+(typeof a[0]==="string"?Array.from(a[0]).length:0)+" found"); return BigInt(a[0].codePointAt(0)); },
     chr:(a)=>{ argc("chr",a,1,1); return String.fromCodePoint(Number(toBig(a[0]))); },
-    bin:(a)=>{ const x=toBig(a[0]); return (x<0n?"-0b":"0b")+(x<0n?-x:x).toString(2); },
+    bin:(a)=>{ argc("bin",a,1,1); if(!isInt(a[0])) throw E("TypeError","'"+tname(a[0])+"' object cannot be interpreted as an integer"); const x=toBig(a[0]); return (x<0n?"-0b":"0b")+(x<0n?-x:x).toString(2); },
     oct:(a)=>{ const x=toBig(a[0]); return (x<0n?"-0o":"0o")+(x<0n?-x:x).toString(8); },
     hex:(a)=>{ const x=toBig(a[0]); return (x<0n?"-0x":"0x")+(x<0n?-x:x).toString(16); },
     map:(a)=>{ if(a.length<2) throw E("TypeError","map() must have at least two arguments."); const its=a.slice(1).map(toArray); const n=Math.min(...its.map(x=>x.length)); const r=[]; for(let i=0;i<n;i++) r.push(callValue(a[0],its.map(x=>x[i]),{})); return new PyList(r); },
@@ -762,6 +823,8 @@ function runPy(code,input,opt){
     return new PyMethod(l,name,M[name]);
   }
   function getAttr(obj,name){
+    if(obj instanceof PyNet4) return netAttr(obj,name);
+    if(obj instanceof PyIPv4){ if(name==="packed"||name==="exploded"||name==="compressed"){ if(name!=="packed") return ipDot(obj.v); } throw E("AttributeError","'IPv4Address' object has no attribute '"+name+"'"); }
     if(obj instanceof PyModule){ if(name in obj.attrs) return obj.attrs[name]; throw E("AttributeError","module '"+obj.name+"' has no attribute '"+name+"'"); }
     if(typeof obj==="string") return strMethod(obj,name);
     if(obj instanceof PyList) return listMethod(obj,name);

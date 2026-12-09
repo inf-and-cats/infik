@@ -54,7 +54,7 @@ function showStep(){
   if(st.calc) b.appendChild(calcBtn(st.calc)); // скриншот настоящего Calc по кнопке (js/sheet.js)
   if(st.input&&st.type!=="theory") b.appendChild(inputBlock(st.input));
   if(st.expectOut) b.appendChild(expectBlock(st.expectOut));
-  ({theory,choice,build,bug,indent,parsons,write,sheet:sheetStep,robot:robotStep,truth:truthStep,turtle:turtleStep,graph:graphStep,ns:nsStep})[st.type](st,b);
+  ({theory,choice,build,bug,indent,parsons,write,sheet:sheetStep,robot:robotStep,truth:truthStep,turtle:turtleStep,graph:graphStep,ns:nsStep,ip:ipStep})[st.type](st,b);
 }
 
 /* тело карточки теории: абзацы, код с «Запустить», совет котика. Заголовок рисует тот, кто вызывает */
@@ -68,6 +68,7 @@ function theoryCard(st){
   if(st.turtle) f.appendChild(tuBlock(st.turtle)); // Черепаха: алгоритм и поле (js/turtle.js)
   if(st.graph) f.appendChild(grBlock(st.graph)); // схема дорог и весовая таблица (js/graph.js)
   if(st.ns) f.appendChild(nsBlock(st.ns)); // разряды, лесенка деления, запись числа (js/numsys.js)
+  if(st.ip) f.appendChild(ipBlock(st.ip)); // адрес и маска по битам, таблицы (js/ip.js)
   if(st.key) f.appendChild(h("div",{class:"key"},'<small>Главное</small><p>'+st.key+'</p>'));
   if(st.input) f.appendChild(inputBlock(st.input));
   if(st.code) f.appendChild(ideView(st.code,{run:st.run,input:st.input,steps:st.steps}));
@@ -94,6 +95,7 @@ function choice(st,b){
   if(st.turtle) b.appendChild(tuBlock(st.turtle));
   if(st.graph) b.appendChild(grBlock(st.graph));
   if(st.ns) b.appendChild(nsBlock(st.ns));
+  if(st.ip) b.appendChild(ipBlock(st.ip));
   if(st.code){ const v=ideView(st.code,{input:st.input,steps:st.steps}); b.appendChild(v); if(st.showRun) v.showRun(); }
   const box=h("div",{class:"opts"}); let sel=null, done=false;
   const order=st.options.map((o,i)=>i);

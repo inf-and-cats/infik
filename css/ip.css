@@ -1,0 +1,72 @@
+/* ИНФиК: IP-адреса и маски (задание 13) — октеты, биты сети и узла, конъюнкция с маской, поля адреса */
+.ip-block{display:flex;flex-direction:column;gap:12px;align-items:center}
+.ip-rows{display:flex;flex-direction:column;gap:6px;align-items:center;max-width:100%}
+.ip-row{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ip-lab{font-size:12px;font-weight:800;color:var(--ink-soft);align-self:flex-start}
+.ip-line{display:flex;align-items:flex-end;justify-content:center}
+.ip-dot{font-family:var(--f-code);font-weight:800;font-size:18px;color:var(--ink);padding:0 3px 2px;line-height:1}
+.ip-o{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ip-num{display:flex;align-items:center;justify-content:center;min-width:46px;height:38px;padding:0 6px;box-sizing:border-box;background:var(--surface);border-radius:8px;box-shadow:0 0 0 2.5px var(--ink);font-family:var(--f-code);font-size:19px;font-weight:600;color:var(--ink)}
+.ip-o.n .ip-num{background:var(--lime);color:#262b69}
+.ip-o.h .ip-num{background:#d9ccff;color:#262b69}
+.ip-o.sp .ip-num,.ip-o.hl .ip-num{box-shadow:0 0 0 3px #ff7a1a}
+.ip-dec{font-family:var(--f-code);font-size:13px;font-weight:700;color:var(--ink)}
+.ip-o.sp .ip-dec,.ip-o.hl .ip-dec{color:#e8590c}
+.ip-bits{display:flex;gap:2px}
+.ip-bits i{font-style:normal;display:flex;align-items:center;justify-content:center;width:15px;height:24px;border-radius:4px;box-shadow:0 0 0 1.5px var(--ink);background:var(--surface);font-family:var(--f-code);font-size:13px;font-weight:600;color:var(--ink)}
+.ip-rows.all .ip-bits{gap:1px}
+.ip-rows.all .ip-bits i{width:8.5px;height:20px;font-size:11px;border-radius:2px;box-shadow:0 0 0 1px var(--ink)}
+.ip-rows.all .ip-dot{font-size:14px;padding:0 2px 1px}
+.ip-bits i.n{background:var(--lime);color:#262b69}
+.ip-bits i.h{background:#d9ccff;color:#262b69}
+.ip-o.sp .ip-bits,.ip-o.hl .ip-bits{outline:2px solid #ff7a1a;outline-offset:2px;border-radius:3px}
+.ip-hr{align-self:stretch;height:2.5px;background:var(--ink);border-radius:2px;margin:2px 0}
+.ip-leg{display:flex;gap:14px;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.ip-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;box-shadow:0 0 0 1.5px var(--ink);margin-right:5px;vertical-align:-2px}
+.ip-leg i.n{background:var(--lime)}.ip-leg i.h{background:#d9ccff}
+.ip-cap{font-size:13px;color:var(--ink-soft);text-align:center;margin:0}
+/* таблица */
+.ip-tblw{max-width:100%;overflow-x:auto}
+.ip-tbl{border-collapse:collapse;background:var(--surface);color:var(--ink);box-shadow:0 0 0 2.5px var(--ink);border-radius:6px;font-size:14px}
+.ip-tbl th,.ip-tbl td{border:1px solid var(--line);padding:5px 9px;text-align:center;line-height:1.3}
+.ip-tbl th{font-weight:800;font-size:12px;background:var(--surface-2)}
+.ip-tbl td code{white-space:nowrap}
+.ip-tbl.left td{text-align:left}
+.ip-tbl.mono td{font-family:var(--f-code);font-weight:600}
+/* октет крупными клетками */
+.ip-oc{display:flex;gap:4px;justify-content:center}
+.ip-c{display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;font:inherit;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.ip-c b{display:flex;align-items:center;justify-content:center;width:34px;height:40px;background:var(--surface);border-radius:8px;box-shadow:0 0 0 2.5px var(--ink);font-family:var(--f-code);font-size:20px;font-weight:600;color:var(--ink)}
+.ip-c small{font-family:var(--f-code);font-size:11px;font-weight:700;color:var(--purple-ink);margin-top:4px}
+button.ip-c{cursor:pointer}
+button.ip-c b{box-shadow:0 0 0 2.5px var(--ink),0 3px 0 var(--ink)}
+button.ip-c:active b{transform:translateY(2px);box-shadow:0 0 0 2.5px var(--ink),0 1px 0 var(--ink)}
+.ip-c.on b{background:var(--purple);color:#fff}
+.ip-c.n b{background:var(--lime);color:#262b69}
+.ip-c.h b{background:#d9ccff;color:#262b69}
+.ip-c.n.on b,.ip-c.h.on b{background:var(--purple);color:#fff}
+.ip-c.ok b{box-shadow:0 0 0 3px var(--good)}
+.ip-c.no b{box-shadow:0 0 0 3px var(--bad);background:#ffb3cb;color:#262b69}
+.ip-play{display:flex;justify-content:center}
+.ip-sum{font-size:16px;text-align:center;margin-top:10px;color:var(--ink)}
+.ip-sum code{font-family:var(--f-code);font-size:18px;font-weight:600;background:var(--surface-2);border-radius:6px;padding:3px 8px}
+.ip-sum .dim{color:var(--ink-soft)}
+/* конъюнкция */
+.ip-and{display:flex;flex-direction:column;gap:8px;align-items:center}
+.ip-ar{display:flex;align-items:center;gap:6px}
+.ip-al{width:52px;font-size:11px;font-weight:800;color:var(--ink-soft);text-align:right;line-height:1.15;display:flex;flex-direction:column;align-items:flex-end}
+.ip-al b{font-family:var(--f-code);font-size:16px;color:var(--ink)}
+.ip-and .ip-c b{width:31px;height:36px;font-size:18px}
+.ip-and .ip-hr{width:calc(100% - 10px)}
+/* поля адреса */
+.ip-in{display:flex;align-items:flex-end;justify-content:center;margin-top:6px}
+.ip-in input{width:64px;box-sizing:border-box;font:inherit;font-family:var(--f-code);font-size:20px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:10px 2px;background:var(--surface);color:var(--ink)}
+.ip-in input.ok{border-color:var(--good);background:var(--good-bg)}.ip-in input.no{border-color:var(--bad);background:var(--bad-bg)}
+.ip-in .ip-dot{font-size:24px;padding:0 4px 6px}
+/* граница маски */
+.ip-kl{text-align:center;font-size:14px;font-weight:700;color:var(--ink);margin-top:10px}
+.ip-kl code{font-family:var(--f-code);font-size:18px;background:var(--surface-2);border-radius:6px;padding:2px 8px;margin-right:6px}
+.ip-ctl{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px}
+.ip-ctl input[type=range]{flex:1;max-width:220px;accent-color:var(--purple)}
+.ip-ctl .tool{min-width:44px}
+.ns-task .ip-def{display:block;color:var(--ink-soft);font-size:12.5px;line-height:1.45;margin-bottom:8px}
