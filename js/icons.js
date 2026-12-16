@@ -112,7 +112,12 @@ const LESSON_SPR = {
  farg:["..........", "....WWWWWW", "....W....W", "..L.W....W", "LLLLW.KK.W", "LLLLW.KK.W", "..L.W....W", "....W....W", "....WWWWWW", ".........."],
  fret:["..........", "WWWWWW....", "W....W....", "W....W.L..", "W.KKLLLLLL", "W.KKLLLLLL", "W....W.L..", "W....W....", "WWWWWW....", ".........."],
  fhome:["....LL....", "...LLLL...", "..LLLLLL..", ".LLLLLLLL.", "LLLLLLLLLL", ".WWWWWWWW.", ".WKKWWWWW.", ".WKKWWNNW.", ".WWWWWNNW.", ".WWWWWNNW."],
- fcombo:["..........", "WWW...KKK.", "W.W...K.K.", "W.WLLLK.K.", "W.W...K.K.", "WWW...KKK.", ".......L..", ".......L..", "......LLL.", "......LLL."]
+ fcombo:["..........", "WWW...KKK.", "W.W...K.K.", "W.WLLLK.K.", "W.W...K.K.", "WWW...KKK.", ".......L..", ".......L..", "......LLL.", "......LLL."],
+ /* задание 8 (Комбинаторика) */
+ c8list:["..........", ".NNNNNNNN.", ".NWWWWWWN.", ".NNNNNNNN.", ".NLLLLLLN.", ".NNNNNNNN.", ".NWWWWWWN.", ".NNNNNNNN.", "..........", ".........."],
+ c8first:["..........", ".NNNNNNNN.", ".NLLLLLLN.", ".NNNNNNNN.", ".NWWWWWWN.", ".NNNNNNNN.", ".NKKKKKKN.", ".NNNNNNNN.", "..........", ".........."],
+ c8perm:["..........", "L.......K.", ".L.....K..", "..L...K...", "...L.K....", "....P.....", "...K.L....", "..K...L...", ".K.....L..", "K.......L."],
+ c8boss:["L.L.L.L...", "LLLLLLL...", "LLLLLLL...", "..........", ".NNNNNNNN.", ".NWWWWWWN.", ".NNNNNNNN.", "..........", "..........", ".........."]
 };
 const LESSON_SPR_C = {P:"#8e6bff",L:"#ecf141",W:"#f3f2ff",N:"#262b69",K:"#ff6b9a"};
 function lessonSprite(name, swap){ let r=""; LESSON_SPR[name].forEach((row,y)=>[...row].forEach((c,x)=>{ if(c===".") return; const k=(swap&&swap[c])||c; r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+LESSON_SPR_C[k]+'"/>'; }));
@@ -147,7 +152,8 @@ const MOD_ART = {
  e18:["NNNNNNNNNNNNNNNN", "NPPPPNPPPPNWWWWN", "NPPPPNPPPPNWLLWN", "NPPPPNPPPPNWLLWN", "NPPPPNPPPPNWWWWN", "NNNNNKNNNNKKKKKK", "NWWWWKPPPPNWWWWN", "NWLLWKPPPPNWLLWN", "NWLLWKPPPPNWLLWN", "NWWWWKPPPPNWWWWN", "NNNNNKNNNNNNNNNN", "NWWWWNPPPPNPPPPN", "NWLLWNPPPPNPPPPN", "NWLLWNPPPPNPPPPN", "NWWWWNPPPPNPPPPN", "NNNNNNNNNNNNNNNN"],
  e2:["NNNNNNNNNNNNNNNN", "NDDDDNDDDDNLLLLN", "NDWWDNDWWDNLNNLN", "NDWWDNDWWDNLNNLN", "NDDDDNDDDDNLLLLN", "NNNNNNNNNNNNNNNN", "NWWWWNWWWWNWWWWN", "NWNNWNWWNWNWNNWN", "NWWWWNWWNWNWWWWN", "NNNNNNNNNNNNNNNN", "NWWNWNWNNWNKKKKN", "NWWNWNWNNWNKNNKN", "NWWNWNWWWWNKKKKN", "NNNNNNNNNNNNNNNN", "................", "................"],
  e9:["NNNNNNNNNNNNNNNN","NDDDDDDDDDDDDDDN","NDLLDWWWWWWWWWDN","NDDDDDDDDDDDDDDN","NNNNNNNNNNNNNNNN","NPPNPPPNPPPNPPPN","NPPNWWWNWWWNWWWN","NPPNWWWNWWWNWWWN","NNNNNNNNNNNNNNNN","NPPNWWWNLLLNWWWN","NPPNWWWNLLLKWWWN","NNNNNNNNNNKKNNNN","NPPNWWWNCCCNWWWN","NPPNWWWNCCCNWWWN","NPPNWWWNWWWNWWWN","NNNNNNNNNNNNNNNN"],
- m9:["......NNNN......","......NDDN......","..NN.NDDDDN.NN..","..NDNDDDDDDNDN..","...NDDDDDDDDN...","..NDDDNNNNDDDN..","NNDDDNPPPPNDDDNN","NDDDNPPLLPPNDDDN","NDDDNPPLLPPNDDDN","NNDDDNPPPPNDDDNN","..NDDDNNNNDDDN..","...NDDDDDDDDN...","..NDNDDDDDDNDN..","..NN.NDDDDN.NN..","......NDDN......","......NNNN......"]
+ m9:["......NNNN......","......NDDN......","..NN.NDDDDN.NN..","..NDNDDDDDDNDN..","...NDDDDDDDDN...","..NDDDNNNNDDDN..","NNDDDNPPPPNDDDNN","NDDDNPPLLPPNDDDN","NDDDNPPLLPPNDDDN","NNDDDNPPPPNDDDNN","..NDDDNNNNDDDN..","...NDDDDDDDDN...","..NDNDDDDDDNDN..","..NN.NDDDDN.NN..","......NDDN......","......NNNN......"],
+ e8:["................","..NNNNNNNNNNNN..","..NLLLLLLLLLLN..","..NLLLLLLLLLLN..","..NNNNNNNNNNNN..","..NWWWWWWWWWWN..","..NWWWWWWWWWWN..","..NNNNNNNNNNNN..","..NKKKKKKKKKKN..","..NKKKKKKKKKKN..","..NNNNNNNNNNNN..","..NWWWWWWWWWWN..","..NWWWWWWWWWWN..","..NNNNNNNNNNNN..","................","................"]
 };
 const MOD_ART_C = {P:"#8e6bff",D:"#512da8",N:"#262b69",W:"#ffffff",K:"#ff6b9a",L:"#ecf141",C:"#4fd1e8",O:"#ff9b3d"};
 function moduleArt(M){

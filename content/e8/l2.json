@@ -1,0 +1,139 @@
+{
+ "id": "e8l2",
+ "title": "Перебор через product",
+ "steps": [
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Зачем нужен перебор",
+   "text": [
+    "Слов в задании тысячи: из шести букв длиной пять их 7776. Руками их не выпишешь и номер нужного не найдёшь.",
+    "Python умеет строить такой список сам. Инструмент — функция <code>product</code> из модуля <span class=\"nw\"><code>itertools</code>.</span>"
+   ],
+   "tip": "itertools входит в Python: устанавливать ничего не нужно, только подключить строкой import."
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "product и кортежи",
+   "text": [
+    "Функция <code>product</code> выдаёт все наборы из заданных букв нужной длины. Каждый набор — <b>кортеж</b>: несколько значений в круглых скобках.",
+    "Запусти: из двух букв А и Е длиной 2 получится четыре набора."
+   ],
+   "defs": [
+    {
+     "term": "Модуль",
+     "text": "готовый набор функций, который подключают к программе строкой import."
+    },
+    {
+     "term": "Кортеж",
+     "text": "набор значений в круглых скобках. Похож на список, только менять его нельзя."
+    }
+   ],
+   "code": "from itertools import product\nfor p in product('АЕ', repeat=2):\n    print(p)",
+   "run": true
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Что делает product('АЕ', repeat=2)?",
+   "options": [
+    "Печатает буквы А и Е",
+    "Выдаёт все наборы из А и Е длиной 2",
+    "Складывает буквы в строку",
+    "Сортирует буквы по алфавиту"
+   ],
+   "answer": 1,
+   "why": "product перебирает все комбинации: ('А','А'), ('А','Е'), ('Е','А'), ('Е','Е'). repeat задаёт длину набора."
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "sorted и repeat",
+   "text": [
+    "Список слов алфавитный, поэтому буквы перед product расставляют по алфавиту функцией <code>sorted</code>. Результат хранят в переменной <code>letters</code>.",
+    "Сам перебор хранят отдельно в <code>words</code>, а число букв в слове передают параметром <span class=\"nw\"><code>repeat</code>.</span>"
+   ],
+   "code": "from itertools import product\nletters = sorted('АКЦЕНТ')\nprint(letters)\nwords = product(letters, repeat=2)\nfor p in words:\n    print(p)",
+   "run": true,
+   "key": "Отдельные переменные: <code>letters = sorted(...)</code>, <code>words = product(letters, repeat=N)</code>. Вложенных вызовов не пишем."
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Пятибуквенные слова из А, К, Ц, Е, Н, Т. Что передать в product?",
+   "options": [
+    "product('АКЦЕНТ', repeat=6)",
+    "product(letters, repeat=5)",
+    "product(letters, repeat=6)",
+    "product(letters)"
+   ],
+   "answer": 1,
+   "why": "Букв в слове пять, значит repeat=5. Алфавит из шести букв уже лежит в letters."
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Номер слова через enumerate",
+   "text": [
+    "В задании слова пронумерованы, начиная с единицы. Чтобы не считать номер вручную, цикл оборачивают в <span class=\"nw\"><code>enumerate</code>.</span>",
+    "enumerate выдаёт пары «номер, слово», а <code>start=1</code> делает так, что первое слово получает номер 1, а не 0."
+   ],
+   "code": "from itertools import product\nletters = sorted('АЕК')\nwords = product(letters, repeat=2)\nfor n, x in enumerate(words, start=1):\n    print(n, x)",
+   "run": true
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Кортеж превращаем в строку",
+   "text": [
+    "Из product выходит кортеж <span class=\"nw\"><code>('А','А')</code>,</span> а с ним неудобно сравнивать. Метод <code>''.join(x)</code> склеивает буквы кортежа в строку «АА».",
+    "Теперь можно проверять первую букву через x[0] и считать буквы через x.count."
+   ],
+   "code": "from itertools import product\nletters = sorted('АЕК')\nwords = product(letters, repeat=2)\nfor n, x in enumerate(words, start=1):\n    x = ''.join(x)\n    print(n, x)",
+   "run": true
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "Почему в enumerate пишут start=1?",
+   "options": [
+    "Чтобы первое слово получило номер 1",
+    "Чтобы слов стало на одно больше",
+    "Чтобы Python не выдал ошибку",
+    "start=1 пишут только для чисел"
+   ],
+   "answer": 0,
+   "why": "Без start первое слово получило бы номер 0, а в задании нумерация с единицы. start=1 это исправляет."
+  },
+  {
+   "type": "parsons",
+   "kind": "Расставь строки",
+   "title": "Собери программу: первое слово и его номер",
+   "lines": [
+    "from itertools import product",
+    "letters = sorted('АКЦЕНТ')",
+    "words = product(letters, repeat=5)",
+    "for n, x in enumerate(words, start=1):",
+    "    x = ''.join(x)",
+    "    print(n, x)",
+    "    break"
+   ],
+   "expect": "1 ААААА\n",
+   "expectOut": "1 ААААА",
+   "why": "Сначала подключили product, потом отсортировали буквы и собрали перебор. В цикле enumerate даёт номер, join склеивает строку, break останавливает на первом слове."
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Заготовка на будущее",
+   "text": [
+    "Вот универсальная заготовка для любого задания 8 про слова. Меняются только алфавит, repeat и условия в последней строке.",
+    "В следующем уроке добавим туда условия и разберёмся, когда нужен break, а когда нет."
+   ],
+   "code": "from itertools import product\nletters = sorted('АКЦЕНТ')\nwords = product(letters, repeat=5)\nfor n, x in enumerate(words, start=1):\n    x = ''.join(x)\n    # здесь условия из задания",
+   "run": true,
+   "key": "Шаблон слова: <code>letters = sorted(...)</code>, <code>words = product(letters, repeat=N)</code>, <code>for n, x in enumerate(words, start=1)</code>, внутри <code>x = ''.join(x)</code>."
+  }
+ ]
+}

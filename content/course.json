@@ -711,7 +711,59 @@
      "id": "e8",
      "task": 8,
      "title": "Комбинаторика",
-     "paid": true
+     "paid": true,
+     "about": "Слова и числа, записанные в алфавитном порядке: перебор через product, номер слова через enumerate, подсчёт счётчиком, permutations для различных цифр и типовые ловушки.",
+     "lessons": [
+      {
+       "id": "e8l1",
+       "icon": "c8list",
+       "title": "Алфавит и список слов",
+       "file": "content/e8/l1.json"
+      },
+      {
+       "id": "e8l2",
+       "icon": "grid",
+       "title": "Перебор через product",
+       "file": "content/e8/l2.json"
+      },
+      {
+       "id": "e8l3",
+       "icon": "c8first",
+       "title": "Первое и последнее слово",
+       "file": "content/e8/l3.json"
+      },
+      {
+       "id": "e8l4",
+       "icon": "sum",
+       "title": "Сколько слов",
+       "file": "content/e8/l4.json"
+      },
+      {
+       "id": "e8l5",
+       "icon": "digits",
+       "title": "Числа",
+       "file": "content/e8/l5.json"
+      },
+      {
+       "id": "e8l6",
+       "icon": "c8perm",
+       "title": "Все цифры различны",
+       "file": "content/e8/l6.json"
+      },
+      {
+       "id": "e8l7",
+       "icon": "trap",
+       "title": "Ловушки задания 8",
+       "file": "content/e8/l7.json"
+      },
+      {
+       "id": "e8boss",
+       "icon": "c8boss",
+       "title": "Задача-босс",
+       "file": "content/e8/boss.json",
+       "boss": true
+      }
+     ]
     },
     {
      "id": "e10",

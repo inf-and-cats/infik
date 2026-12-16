@@ -1,13 +1,9 @@
 /* «Что нового»: поп-ап один раз при входе, карточки листаются пальцем. В каждой карточке — живая механика (таблица, кот, таблица истинности).
    Новый выпуск = новый WN_ID и свой список WN_CARDS. Показали — S.wn = WN_ID. Подключать после sheet.js, robot.js, truth.js, probnik.js */
-const WN_ID="ege-1118";
+const WN_ID="e8-1208";
 const WN_CARDS=[
- {task:9, art:"e9", title:"Числа в таблицах", lead:"Решаем как на экзамене: в настоящей таблице с формулами.",
-  pts:["Нажми на ячейку — увидишь формулу", "Формулы протягиваются квадратиком, как в Calc", "Босс — файл на 28 000 строк"], demo:wnSheet},
- {task:18, art:"e18", title:"Кот-сборщик", lead:"Веди кота по полю и собирай монеты. Стены не пускают.",
-  pts:["Сначала сам ищешь лучший путь", "Потом карта сумм: МАКС и МИН в таблице", "Финиши, стены и закутки — как в ЕГЭ"], demo:wnRobot, paid:true},
- {task:2, art:"e2", title:"Алгебра логики", lead:"Таблицы истинности, которые заполняешь нажатием.",
-  pts:["Клетки заполняешь нажатием, ошибки видно сразу", "Собираешь F на Python из блоков", "Сопоставляешь столбцы, как в задании"], demo:wnTruth, paid:true}
+ {task:8, art:"e8", title:"Комбинаторика", lead:"Слова и числа в алфавитном порядке: ищем номер и считаем через product.",
+  pts:["Список слов прямо в уроке — видно, как меняется последняя буква", "Собираешь программу из фишек и запускаешь её", "permutations для «все цифры различны»"], demo:wnCombo, paid:true}
 ];
 
 function wnMaybe(){ if(S.wn===WN_ID||LS||SR||document.querySelector(".sheet-wrap,.wn-wrap")) return; openWhatsNew(); }
@@ -16,7 +12,7 @@ function openWhatsNew(){
   const wrap=h("div",{class:"wn-wrap",role:"dialog","aria-modal":"true","aria-label":"Что нового"});
   const box=h("div",{class:"wn"});
   box.innerHTML='<div class="wn-top"><b class="wn-h">ЧТО НОВОГО</b><button class="x" type="button" aria-label="Закрыть">'+I.close+'</button></div>'+
-    '<p class="wn-sub">Вышли '+n+' задания ЕГЭ. Листай →</p>';
+    '<p class="wn-sub">Новых заданий ЕГЭ: '+n+'. Листай →</p>';
   const track=h("div",{class:"wn-track"});
   WN_CARDS.forEach((c,i)=>{
     const lock=c.paid&&!hasFull();
@@ -47,6 +43,20 @@ function openWhatsNew(){
 }
 function wnArt(k){ const a=(typeof MOD_ART!=="undefined")&&MOD_ART[k]; if(!a) return ""; let r="";
   a.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c!==".") r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+MOD_ART_C[c]+'"/>'; })); return r; }
+/* задание 8: список слов и «под каким номером слово» */
+function wnCombo(b){
+  b.appendChild(comboBlock({alphabet:"АЕК", words:["ААА","ААЕ","ААК","АЕА","АЕЕ","АЕК"], start:1, cols:6, cap:"Начало списка слов из букв А, Е, К."}));
+  const q=h("p",{class:"wn-tnote"},"Слово АЕК — под каким номером?");
+  b.appendChild(q);
+  const row=h("div",{class:"wn-cc"});
+  [4,5,6].forEach(n=>{ const c=h("button",{type:"button"},String(n));
+    c.onclick=()=>{ if(row.dataset.done) return; row.dataset.done="1";
+      row.querySelectorAll("button").forEach(x=>x.classList.add(x.textContent==="6"?"ok":"no"));
+      q.innerHTML=n===6?"<b>Верно!</b> Последняя буква меняется быстрее всех.":"Номер "+n+" не тот. Считай по порядку: ААА, ААЕ, ААК, АЕА, АЕЕ, АЕК.";
+      if(n===6) sfx("ok"); };
+    row.appendChild(c); });
+  b.appendChild(row);
+}
 
 /* задание 9: таблица с формулами, тап по ячейке показывает формулу */
 function wnSheet(b){

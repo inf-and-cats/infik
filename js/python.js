@@ -16,6 +16,7 @@ function PyFunc(def,closure){ this.def=def; this.closure=closure; this.name=def.
 function PyMethod(self,name,fn){ this.self=self; this.name=name; this.fn=fn; }
 function PyModule(name,attrs){ this.name=name; this.attrs=attrs; }
 function PyIterObj(cls,items){ this.cls=cls; this.items=items; this.i=0; }
+function PyLazyIter(cls,next){ this.cls=cls; this.next=next; } // ленивый itertools-итератор: product выдаёт наборы на лету, не держит их в памяти
 /* модуль ipaddress (задание 13 ЕГЭ): адрес — 32 бита одним BigInt, сеть — адрес сети и длина маски; перебор сети ленивый */
 function PyIPv4(v){ this.v=v; }                 // IPv4Address
 function PyNet4(a,p){ this.a=a; this.p=p; }     // IPv4Network: a — адрес сети, p — сколько единиц в маске
@@ -30,7 +31,7 @@ function tname(v){
   if(v instanceof PyList) return "list"; if(v instanceof PyTuple) return "tuple"; if(v instanceof PyRange) return "range";
   if(v instanceof PyType) return "type"; if(v instanceof PyFunc) return "function";
   if(v instanceof PyBuiltin||v instanceof PyMethod) return "builtin_function_or_method";
-  if(v instanceof PyModule) return "module"; if(v instanceof PyIterObj) return v.cls;
+  if(v instanceof PyModule) return "module"; if(v instanceof PyIterObj||v instanceof PyLazyIter) return v.cls;
   if(v instanceof PyIPv4) return "IPv4Address"; if(v instanceof PyNet4) return "IPv4Network"; if(v instanceof PyGen) return "generator";
   return "object";
 }
@@ -70,7 +71,7 @@ function pyRepr(v){
   if(v instanceof PyBuiltin) return "<built-in function "+v.name+">";
   if(v instanceof PyMethod) return "<built-in method "+v.name+" of "+tname(v.self)+" object at 0x7f3a2c1b4e00>";
   if(v instanceof PyModule) return "<module '"+v.name+"' (built-in)>";
-  if(v instanceof PyIterObj) return "<itertools."+v.cls+" object at 0x7f3a2c1b4e00>";
+  if(v instanceof PyIterObj||v instanceof PyLazyIter) return "<itertools."+v.cls+" object at 0x7f3a2c1b4e00>";
   if(v instanceof PyIPv4) return "IPv4Address('"+ipDot(v.v)+"')"; if(v instanceof PyNet4) return "IPv4Network('"+ipDot(v.a)+"/"+v.p+"')";
   if(v instanceof PyGen) return "<generator object "+v.name+" at 0x7f3a2c1b4e00>";
   return "<object>";
@@ -536,6 +537,7 @@ function runPy(code,input,opt){
     if(v instanceof PyNet4){ let c=v.a; const end=v.a+(1n<<BigInt(32-v.p)); return {next:()=>c<end?{value:new PyIPv4(c++),done:false}:{done:true},[Symbol.iterator](){return this;}}; }
     if(v instanceof PyGen) return {next:v.next,[Symbol.iterator](){return this;}};
     if(v instanceof PyIterObj) return {next:()=>v.i<v.items.length?{value:v.items[v.i++],done:false}:{done:true},[Symbol.iterator](){return this;}};
+    if(v instanceof PyLazyIter) return {next:v.next,[Symbol.iterator](){return this;}};
     if(v instanceof PyRange){ let c=v.a; return {next:()=>((v.s>0n?c<v.b:c>v.b)?{value:(c+=v.s)-v.s,done:false}:{done:true}),[Symbol.iterator](){return this;}}; }
     throw E("TypeError","'"+tname(v)+"' object is not iterable");
   }
@@ -658,8 +660,17 @@ function runPy(code,input,opt){
     product:new PyBuiltin("product",(a,kw)=>{ repeatArg(kw,"product");
       let rep=1; if("repeat" in kw){ if(!isInt(kw.repeat)) throw E("TypeError","'"+tname(kw.repeat)+"' object cannot be interpreted as an integer"); rep=Number(toBig(kw.repeat)); if(rep<0) throw E("ValueError","repeat argument cannot be negative"); }
       const pools=[]; const base=a.map(toArray); for(let r=0;r<rep;r++) pools.push(...base);
-      let res=[[]]; for(const pool of pools){ const nx=[]; for(const pre of res) for(const x of pool){ tick(); nx.push([...pre,x]); } res=nx; if(res.length>200000) throw E("MemoryError",""); }
-      return new PyIterObj("product",res.map(r=>new PyTuple(r))); }),
+      const dims=pools.length;
+      // Ленивый product: наборы считаем на лету счётчиком по смешанному основанию, как itertools.product.
+      // Материализовать все кортежи в память не нужно — раньше лимит в 200 000 ронял 12^5 = 248 832 с MemoryError.
+      if(dims===0){ let done=false; return new PyLazyIter("product",()=>done?{done:true}:(done=true,{value:new PyTuple([]),done:false})); }
+      const idx=new Array(dims).fill(0); let started=false, exhausted=false;
+      return new PyLazyIter("product",()=>{
+        if(exhausted) return {done:true};
+        if(!started){ started=true; if(pools.some(p=>p.length===0)){ exhausted=true; return {done:true}; } }
+        else for(let i=dims-1;i>=0;i--){ idx[i]++; if(idx[i]<pools[i].length) break; idx[i]=0; if(i===0){ exhausted=true; return {done:true}; } }
+        return {value:new PyTuple(pools.map((p,i)=>p[idx[i]])),done:false};
+      }); }),
     permutations:new PyBuiltin("permutations",(a,kw)=>{ repeatArg(kw,"permutations"); argc("permutations",a,1,2);
       const pool=toArray(a[0]); const r=a.length>1?Number(toBig(a[1])):("r" in kw?Number(toBig(kw.r)):pool.length); const res=[];
       const rec=(used,cur)=>{ if(cur.length===r){ res.push(new PyTuple(cur.map(i=>pool[i]))); return; } for(let i=0;i<pool.length;i++){ if(used[i]) continue; tick(); used[i]=true; cur.push(i); rec(used,cur); cur.pop(); used[i]=false; } };
@@ -871,7 +882,7 @@ function runPy(code,input,opt){
     if(t.k==="name") return assignName(t.id,v,frame);
     if(t.k==="sub"){ const obj=ev(t.obj,frame), idx=ev(t.idx,frame); if(idx&&idx.k==="sliceval"){ if(!(obj instanceof PyList)) throw E("TypeError","'"+tname(obj)+"' object does not support item assignment"); const ids=sliceIdx(idx,obj.items.length); const vals=toArray(v); if(idx.st===null||idx.st===1n){ const lo=ids.length?ids[0]:Math.max(0,Math.min(obj.items.length,idx.lo===null?0:Number(toBig(idx.lo))<0?obj.items.length+Number(toBig(idx.lo)):Number(toBig(idx.lo)))); obj.items.splice(lo,ids.length,...vals); } else { if(vals.length!==ids.length) throw E("ValueError","attempt to assign sequence of size "+vals.length+" to extended slice of size "+ids.length); ids.forEach((i,k)=>obj.items[i]=vals[k]); } return; } return setIndex(obj,idx,v); }
     if(t.k==="tuple"||t.k==="list"){
-      if(!(typeof v==="string"||v instanceof PyList||v instanceof PyTuple||v instanceof PyRange)) throw E("TypeError","cannot unpack non-iterable "+tname(v)+" object");
+      if(!(typeof v==="string"||v instanceof PyList||v instanceof PyTuple||v instanceof PyRange||v instanceof PyIterObj||v instanceof PyLazyIter)) throw E("TypeError","cannot unpack non-iterable "+tname(v)+" object");
       const vals=toArray(v);
       if(vals.length<t.items.length) throw E("ValueError","not enough values to unpack (expected "+t.items.length+", got "+vals.length+")");
       if(vals.length>t.items.length) throw E("ValueError","too many values to unpack (expected "+t.items.length+")");
@@ -891,7 +902,7 @@ function runPy(code,input,opt){
       case "bool": { const a=ev(n.a,frame); if(n.op==="and") return truthy(a)?ev(n.b,frame):a; return truthy(a)?a:ev(n.b,frame); }
       case "cmp": { let a=ev(n.first,frame); for(let i=0;i<n.ops.length;i++){ const b=ev(n.rest[i],frame); if(!compare(n.ops[i],a,b)) return false; a=b; } return true; }
       case "ifexp": return truthy(ev(n.test,frame))?ev(n.body,frame):ev(n.orelse,frame);
-      case "call": { const f=ev(n.f,frame); const args=[]; n.args.forEach(a=>{ if(a.k==="star"){ const v=ev(a.v,frame); if(!(typeof v==="string"||v instanceof PyList||v instanceof PyTuple||v instanceof PyRange||v instanceof PyIterObj)) throw E("TypeError","Value after * must be an iterable, not "+tname(v)); args.push(...toArray(v)); } else args.push(ev(a,frame)); }); const kw={}; n.kwargs.forEach(k=>kw[k.name]=ev(k.v,frame)); return callValue(f,args,kw); }
+      case "call": { const f=ev(n.f,frame); const args=[]; n.args.forEach(a=>{ if(a.k==="star"){ const v=ev(a.v,frame); if(!(typeof v==="string"||v instanceof PyList||v instanceof PyTuple||v instanceof PyRange||v instanceof PyIterObj||v instanceof PyLazyIter)) throw E("TypeError","Value after * must be an iterable, not "+tname(v)); args.push(...toArray(v)); } else args.push(ev(a,frame)); }); const kw={}; n.kwargs.forEach(k=>kw[k.name]=ev(k.v,frame)); return callValue(f,args,kw); }
       case "sub": return index(ev(n.obj,frame),ev(n.idx,frame));
       case "slice": return {k:"sliceval",lo:n.lo?ev(n.lo,frame):null,hi:n.hi?ev(n.hi,frame):null,st:n.st?ev(n.st,frame):null};
       case "attr": return getAttr(ev(n.obj,frame),n.name);

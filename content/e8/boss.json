@@ -1,0 +1,359 @@
+{
+ "id": "e8boss",
+ "title": "Задача-босс",
+ "steps": [
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Пять задач с экзамена",
+   "text": [
+    "В боссе пять настоящих задач ЕГЭ: первое и последнее слово, количество, числа и перестановки.",
+    "Где-то программу собираешь сам, где-то выбираешь строку, а ответ всегда — по выводу программы."
+   ],
+   "tip": "Перед ответом перечитай последнее предложение условия: что именно записать в ответ?"
+  },
+  {
+   "type": "combo",
+   "mode": "code",
+   "kind": "Задача 1 · программа",
+   "title": "Пересдача 03.07.25: собери условие",
+   "combo": {
+    "task": {
+     "src": "Задача 23554 · пересдача 03.07.25",
+     "html": "Все пятибуквенные слова из букв А, Л, Г, О, Р, И, Т, М записаны в алфавитном порядке и пронумерованы. Определите, под каким номером стоит <b>первое слово с чётным номером</b>, которое <b>не начинается с букв А или Г</b> и содержит <b>не менее двух букв Р</b>."
+    }
+   },
+   "head": [
+    "from itertools import product",
+    "letters = sorted('АЛГОРИТМ')",
+    "words = product(letters, repeat=5)",
+    "for n, x in enumerate(words, start=1):",
+    "    x = ''.join(x)"
+   ],
+   "slots": [
+    {
+     "ind": 1,
+     "label": "условие",
+     "ans": ["if n % 2 == 0", "and x[0] not in 'АГ'", "and x.count('Р') >= 2:"]
+    },
+    {
+     "ind": 2,
+     "label": "печатаем номер",
+     "ans": ["print(n)"]
+    },
+    {
+     "ind": 2,
+     "label": "выходим",
+     "ans": ["break"]
+    }
+   ],
+   "chips": [
+    "if n % 2 == 0",
+    "if n % 2 != 0",
+    "and x[0] not in 'АГ'",
+    "and x[0] in 'АГ'",
+    "and x.count('Р') >= 2:",
+    "and x.count('Р') >= 1:",
+    "and x.count('Р') == 2:",
+    "print(n)",
+    "print(x)",
+    "break",
+    "k += 1"
+   ],
+   "expect": "8626",
+   "traps": [
+    {
+     "re": "n % 2 != 0",
+     "msg": "Номер чётный: n % 2 == 0."
+    },
+    {
+     "re": ">= 1",
+     "msg": "Не менее двух букв Р: >= 2."
+    },
+    {
+     "re": "k \\+= 1",
+     "msg": "Ищем номер слова, печатаем n."
+    }
+   ],
+   "why": "Чётный номер, первая буква не А и не Г, не меньше двух Р. Первое слово — break."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Задача 1 · ответ",
+   "title": "Задача 1. Запиши ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 23554 · пересдача 03.07.25",
+     "html": "Определите, под каким номером стоит <b>первое слово с чётным номером</b>, которое не начинается с А, Г и содержит не менее двух букв Р."
+    }
+   },
+   "code": "from itertools import product\nletters = sorted('АЛГОРИТМ')\nwords = product(letters, repeat=5)\nfor n, x in enumerate(words, start=1):\n    x = ''.join(x)\n    if n % 2 == 0 and x[0] not in 'АГ' and x.count('Р') >= 2:\n        print(n)\n        break",
+   "answer": 8626,
+   "why": "Ответ: 8626."
+  },
+  {
+   "type": "combo",
+   "mode": "code",
+   "kind": "Задача 2 · программа",
+   "title": "Основная волна 10.06.25: собери условие",
+   "combo": {
+    "task": {
+     "src": "Задача 23192 · основная волна 10.06.25",
+     "html": "Все шестибуквенные слова из букв Т, Е, О, Р, И, Я записаны в алфавитном порядке и пронумерованы. Определите, под каким номером стоит <b>последнее слово с нечётным номером</b>, которое <b>не начинается с букв Р, Т или Я</b> и содержит <b>не менее двух букв И</b>."
+    }
+   },
+   "head": [
+    "from itertools import product",
+    "letters = sorted('ТЕОРИЯ')",
+    "words = product(letters, repeat=6)",
+    "for n, x in enumerate(words, start=1):",
+    "    x = ''.join(x)"
+   ],
+   "slots": [
+    {
+     "ind": 1,
+     "label": "условие",
+     "ans": ["if n % 2 != 0", "and x[0] not in 'РТЯ'", "and x.count('И') >= 2:"]
+    },
+    {
+     "ind": 2,
+     "label": "печатаем номер",
+     "ans": ["print(n)"]
+    }
+   ],
+   "chips": [
+    "if n % 2 != 0",
+    "if n % 2 == 0",
+    "and x[0] not in 'РТЯ'",
+    "and x[0] in 'РТЯ'",
+    "and x.count('И') >= 2:",
+    "and x.count('И') >= 1:",
+    "and x.count('И') == 2:",
+    "print(n)",
+    "print(x)",
+    "break"
+   ],
+   "expect": "23159",
+   "traps": [
+    {
+     "re": "break",
+     "msg": "Последнее слово: break не ставим."
+    },
+    {
+     "re": ">= 1",
+     "msg": "Не менее двух букв И: >= 2."
+    }
+   ],
+   "why": "Нечётный номер, первая буква не из Р, Т, Я, не меньше двух И. Последнее — без break."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Задача 2 · ответ",
+   "title": "Задача 2. Запиши ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 23192 · основная волна 10.06.25",
+     "html": "Под каким номером стоит <b>последнее слово с нечётным номером</b>, не начинающееся с Р, Т, Я, с не менее чем двумя буквами И?"
+    }
+   },
+   "code": "from itertools import product\nletters = sorted('ТЕОРИЯ')\nwords = product(letters, repeat=6)\nfor n, x in enumerate(words, start=1):\n    x = ''.join(x)\n    if n % 2 != 0 and x[0] not in 'РТЯ' and x.count('И') >= 2:\n        print(n)",
+   "answer": 23159,
+   "why": "Ответ: 23159 — последняя строка вывода."
+  },
+  {
+   "type": "combo",
+   "mode": "code",
+   "kind": "Задача 3 · программа",
+   "title": "Резерв 22.06.26: собери условие",
+   "combo": {
+    "task": {
+     "src": "Задача 31216 · резерв 22.06.26",
+     "html": "Все шестибуквенные слова из букв Ц, В, Е, Т, О, К записаны в алфавитном порядке и пронумерованы. Определите <b>количество слов с нечётными номерами</b>, где <b>нет букв В, Е, К</b>, ровно две Т и ровно одна Ц."
+    }
+   },
+   "head": [
+    "from itertools import product",
+    "letters = sorted('ЦВЕТОК')",
+    "words = product(letters, repeat=6)",
+    "k = 0",
+    "for n, x in enumerate(words, start=1):",
+    "    x = ''.join(x)"
+   ],
+   "slots": [
+    {
+     "ind": 1,
+     "label": "условие",
+     "ans": ["if n % 2 != 0", "and 'В' not in x and 'Е' not in x and 'К' not in x", "and x.count('Т') == 2", "and x.count('Ц') == 1:"]
+    },
+    {
+     "ind": 2,
+     "label": "считаем",
+     "ans": ["k += 1"]
+    }
+   ],
+   "tail": [
+    "print(k)"
+   ],
+   "chips": [
+    "if n % 2 != 0",
+    "if n % 2 == 0",
+    "and 'В' not in x and 'Е' not in x and 'К' not in x",
+    "and 'В' not in x",
+    "and x.count('Т') == 2",
+    "and x.count('Т') == 1",
+    "and x.count('Ц') == 1:",
+    "and x.count('Ц') == 2:",
+    "k += 1",
+    "n += 1"
+   ],
+   "expect": "20",
+   "traps": [
+    {
+     "re": "n % 2 == 0",
+     "msg": "Номера нечётные: n % 2 != 0."
+    },
+    {
+     "re": "count\\('Т'\\) == 1",
+     "msg": "Ровно две буквы Т: == 2."
+    }
+   ],
+   "why": "Нечётный номер, без В, Е, К, ровно две Т и одна Ц. Считаем счётчиком k."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Задача 3 · ответ",
+   "title": "Задача 3. Запиши ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 31216 · резерв 22.06.26",
+     "html": "Количество слов с нечётными номерами, без В, Е, К, с двумя Т и одной Ц."
+    }
+   },
+   "code": "from itertools import product\nletters = sorted('ЦВЕТОК')\nwords = product(letters, repeat=6)\nk = 0\nfor n, x in enumerate(words, start=1):\n    x = ''.join(x)\n    if n % 2 != 0 and 'В' not in x and 'Е' not in x and 'К' not in x and x.count('Т') == 2 and x.count('Ц') == 1:\n        k += 1\nprint(k)",
+   "answer": 20,
+   "why": "Ответ: 20."
+  },
+  {
+   "type": "combo",
+   "mode": "code",
+   "kind": "Задача 4 · программа",
+   "title": "Основная волна 07.06.24: собери условие",
+   "combo": {
+    "task": {
+     "src": "Задача 17521 · основная волна 07.06.24",
+     "html": "Определите количество восьмеричных пятизначных чисел, которые <b>не начинаются с нечётных цифр</b>, <b>не оканчиваются цифрами 2 или 6</b>, а также содержат <b>не более двух цифр 7</b>."
+    }
+   },
+   "head": [
+    "from itertools import product",
+    "digits = '01234567'",
+    "nums = product(digits, repeat=5)",
+    "k = 0",
+    "for x in nums:",
+    "    x = ''.join(x)"
+   ],
+   "slots": [
+    {
+     "ind": 1,
+     "label": "условие",
+     "ans": ["if x[0] in '246'", "and x[-1] not in '26'", "and x.count('7') <= 2:"]
+    },
+    {
+     "ind": 2,
+     "label": "считаем",
+     "ans": ["k += 1"]
+    }
+   ],
+   "tail": [
+    "print(k)"
+   ],
+   "chips": [
+    "if x[0] in '246'",
+    "if x[0] in '0246'",
+    "if x[0] not in '246'",
+    "and x[-1] not in '26'",
+    "and x[-1] in '26'",
+    "and x.count('7') <= 2:",
+    "and x.count('7') >= 2:",
+    "k += 1",
+    "n += 1"
+   ],
+   "expect": "9135",
+   "traps": [
+    {
+     "re": "'0246'",
+     "msg": "Первая цифра не ноль, поэтому из чётных берём только 2, 4, 6."
+    },
+    {
+     "re": "x\\[-1\\] in '26'",
+     "msg": "Не оканчивается на 2 или 6: not in."
+    },
+    {
+     "re": ">= 2",
+     "msg": "Не более двух семёрок: <= 2."
+    }
+   ],
+   "why": "Первая цифра чётная и не ноль, последняя не 2 и не 6, семёрок не больше двух."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Задача 4 · ответ",
+   "title": "Задача 4. Запиши ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 17521 · основная волна 07.06.24",
+     "html": "Количество восьмеричных пятизначных чисел, не начинающихся с нечётных, не оканчивающихся на 2 или 6, с не более чем двумя семёрками."
+    }
+   },
+   "code": "from itertools import product\ndigits = '01234567'\nnums = product(digits, repeat=5)\nk = 0\nfor x in nums:\n    x = ''.join(x)\n    if x[0] in '246' and x[-1] not in '26' and x.count('7') <= 2:\n        k += 1\nprint(k)",
+   "answer": 9135,
+   "why": "Ответ: 9135."
+  },
+  {
+   "type": "choice",
+   "kind": "Задача 5",
+   "title": "Задача 5. Какая программа решает задачу?",
+   "combo": {
+    "task": {
+     "src": "Задача 21894 · открытый вариант 2025",
+     "html": "Сколько существует десятичных четырёхзначных чисел, в которых <b>все цифры различны</b> и никакие две чётные или две нечётные не стоят рядом?"
+    }
+   },
+   "options": [
+    {
+     "code": "from itertools import permutations\ndigits = '0123456789'\nnums = permutations(digits, 4)\nk = 0\nfor x in nums:\n    x = ''.join(x)\n    if x[0] != '0':\n        ok = True\n        for i in range(3):\n            if int(x[i]) % 2 == int(x[i+1]) % 2:\n                ok = False\n        if ok:\n            k += 1\nprint(k)"
+    },
+    {
+     "code": "from itertools import product\ndigits = '0123456789'\nnums = product(digits, repeat=4)\nk = 0\nfor x in nums:\n    x = ''.join(x)\n    if x[0] != '0':\n        k += 1\nprint(k)"
+    },
+    {
+     "code": "from itertools import permutations\ndigits = '0123456789'\nnums = permutations(digits, 4)\nk = 0\nfor x in nums:\n    x = ''.join(x)\n    if x[0] != '0' and x.count('5') == 1:\n        k += 1\nprint(k)"
+    },
+    {
+     "code": "from itertools import permutations\ndigits = '0123456789'\nnums = permutations(digits, 4)\nk = 0\nfor x in nums:\n    x = ''.join(x)\n    if x[0] != '0':\n        k += 1\nprint(k)"
+    }
+   ],
+   "answer": 0,
+   "why": "Все цифры различны — permutations. Условие про соседей проверяем флажком: чётность соседних цифр должна различаться."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Задача 5 · ответ",
+   "title": "Задача 5. Запиши ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 21894 · открытый вариант 2025",
+     "html": "Десятичные четырёхзначные числа, все цифры различны, соседи разной чётности."
+    }
+   },
+   "code": "from itertools import permutations\ndigits = '0123456789'\nnums = permutations(digits, 4)\nk = 0\nfor x in nums:\n    x = ''.join(x)\n    if x[0] != '0':\n        ok = True\n        for i in range(3):\n            if int(x[i]) % 2 == int(x[i + 1]) % 2:\n                ok = False\n        if ok:\n            k += 1\nprint(k)",
+   "answer": 720,
+   "why": "Ответ: 720."
+  }
+ ]
+}

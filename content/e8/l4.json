@@ -1,0 +1,147 @@
+{
+ "id": "e8l4",
+ "title": "Сколько слов",
+ "steps": [
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Счётчик k",
+   "text": [
+    "В задачах про количество один номер не ищут. Нужно посчитать, сколько слов подходят под условия.",
+    "Для этого заводят счётчик <code>k</code> до цикла. На каждом подходящем слове его увеличивают, а после цикла печатают."
+   ],
+   "key": "Счётчик: <code>k = 0</code> до цикла, внутри <code>k += 1</code>, после цикла <code>print(k)</code>."
+  },
+  {
+   "type": "combo",
+   "mode": "code",
+   "kind": "Собери программу",
+   "title": "Количество слов: собери условие",
+   "combo": {
+    "task": {
+     "src": "Задача 31216 · резерв 22.06.26",
+     "html": "Все шестибуквенные слова, составленные из букв Ц, В, Е, Т, О, К, записаны в алфавитном порядке и пронумерованы. Определите в этом списке <b>количество слов с нечётными номерами</b>, в записи которых <b>не содержится ни одной из букв В, Е или К</b> и имеется <b>ровно две буквы Т и ровно одна буква Ц</b>."
+    }
+   },
+   "head": [
+    "from itertools import product",
+    "letters = sorted('ЦВЕТОК')",
+    "words = product(letters, repeat=6)",
+    "k = 0",
+    "for n, x in enumerate(words, start=1):",
+    "    x = ''.join(x)"
+   ],
+   "slots": [
+    {
+     "ind": 1,
+     "label": "условие",
+     "ans": ["if n % 2 != 0", "and 'В' not in x and 'Е' not in x and 'К' not in x", "and x.count('Т') == 2", "and x.count('Ц') == 1:"]
+    },
+    {
+     "ind": 2,
+     "label": "считаем",
+     "ans": ["k += 1"]
+    }
+   ],
+   "tail": [
+    "print(k)"
+   ],
+   "chips": [
+    "if n % 2 != 0",
+    "if n % 2 == 0",
+    "and 'В' not in x and 'Е' not in x and 'К' not in x",
+    "and 'В' not in x",
+    "and x.count('Т') == 2",
+    "and x.count('Т') == 1",
+    "and x.count('Ц') == 1:",
+    "and x.count('Ц') == 2:",
+    "k += 1",
+    "n += 1",
+    "print(n)"
+   ],
+   "expect": "20",
+   "traps": [
+    {
+     "re": "n % 2 == 0",
+     "msg": "Номера нечётные: n % 2 != 0."
+    },
+    {
+     "re": "count\\('Т'\\) == 1",
+     "msg": "Ровно две буквы Т: == 2."
+    },
+    {
+     "re": "n \\+= 1",
+     "msg": "Считаем слова счётчиком k, а не номер n."
+    }
+   ],
+   "why": "Нечётный номер, запрещённые буквы В, Е, К отсутствуют, ровно две Т и одна Ц. Подходящее слово увеличивает k."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Бланк ответа",
+   "title": "Количество слов: ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 31216 · резерв 22.06.26",
+     "html": "Определите <b>количество слов с нечётными номерами</b>, где нет букв В, Е, К, ровно две Т и ровно одна Ц."
+    }
+   },
+   "code": "from itertools import product\nletters = sorted('ЦВЕТОК')\nwords = product(letters, repeat=6)\nk = 0\nfor n, x in enumerate(words, start=1):\n    x = ''.join(x)\n    if n % 2 != 0 and 'В' not in x and 'Е' not in x and 'К' not in x and x.count('Т') == 2 and x.count('Ц') == 1:\n        k += 1\nprint(k)",
+   "answer": 20,
+   "why": "Ответ: 20."
+  },
+  {
+   "type": "theory",
+   "kind": "Теория",
+   "title": "Кодовые слова",
+   "text": [
+    "Отдельный вид — кодовые слова. Там тоже спрашивают количество, но номера у слов нет, и порядок букв не важен.",
+    "Поэтому <code>sorted</code> и <code>enumerate</code> не нужны: перебираем <code>product</code> по буквам и считаем подходящие счётчиком k."
+   ],
+   "code": "from itertools import product\nletters = 'ДГИАШЭ'\nwords = product(letters, repeat=5)\nk = 0\nfor x in words:\n    x = ''.join(x)\n    if x[0] not in 'АИЭ' and x[-1] not in 'ДГШ':\n        k += 1\nprint(k)",
+   "run": true
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "В задаче про кодовые слова нет номера слова. Что убираем из программы?",
+   "options": [
+    "Ничего",
+    "sorted и enumerate",
+    "product",
+    "счётчик k"
+   ],
+   "answer": 1,
+   "why": "Нет номера — не нужен enumerate, а раз порядок не важен — не нужен sorted. product и k остаются."
+  },
+  {
+   "type": "combo",
+   "mode": "answer",
+   "kind": "Бланк ответа",
+   "title": "Кодовые слова: ответ",
+   "combo": {
+    "task": {
+     "src": "Задача 21407 · досрочная волна 2025",
+     "html": "Виктор составляет 5-буквенные кодовые слова из букв Д, Г, И, А, Ш, Э. Слово <b>не начинается с гласной</b> и <b>не оканчивается на Д, Г или Ш</b>. Сколько всего таких слов?"
+    }
+   },
+   "code": "from itertools import product\nletters = 'ДГИАШЭ'\nwords = product(letters, repeat=5)\nk = 0\nfor x in words:\n    x = ''.join(x)\n    if x[0] not in 'АИЭ' and x[-1] not in 'ДГШ':\n        k += 1\nprint(k)",
+   "answer": 1944,
+   "why": "Гласные здесь А, И, Э, согласные Д, Г, Ш. Ответ: 1944."
+  },
+  {
+   "type": "choice",
+   "kind": "Вопрос",
+   "title": "В задачах про количество в конце печатаем…",
+   "options": [
+    "print(n)",
+    "print(k)",
+    "print(x)",
+    "print(break)"
+   ],
+   "answer": 1,
+   "why": "Считали подходящие слова счётчиком k, значит и печатаем k. n — номер слова, он тут не нужен."
+  }
+ ]
+}
