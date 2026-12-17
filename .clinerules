@@ -1,0 +1,87 @@
+# ИНФиК — постоянный контекст проекта
+
+## Что это
+Telegram Mini App для подготовки к ЕГЭ по информатике: уроки-квесты, практика, пробник, лига, достижения.
+Интерфейс и контент на русском. Комментарии в коде — тоже на русском.
+
+## Стек и ограничения
+- Чистый vanilla JS (ES2017+), HTML, CSS, JSON. Без npm, сборщика, фреймворков и тест-раннера.
+- Точка входа — `index.html`; приложение работает и в браузере, и внутри Telegram.
+- Данные — статические JSON в `content/`; прогресс — `localStorage` + Telegram CloudStorage.
+- Сервер — Google Apps Script по `API_URL` (файлы `server/*.gs` и генератор `tools/probnik-kit` в репозитории отсутствуют).
+- Все JS-файлы — обычные `<script>` в глобальной области. Порядок подключения = граф зависимостей.
+
+## Обязательный порядок загрузки (index.html)
+`config.js` → `core.js` → `python.js` → `editor.js` → механики заданий (`sheet`, `robot`, `truth`, `turtle`, `graph`, `numsys`, `ip`) → `lesson.js` → `app.js` → `materials.js` → `coursepage.js` → `icons.js` → `speedrun.js` → `streak.js` → `chat.js` → `practice.js` → `achieve.js` → `demo.js` → `stats.js` → `probnik.js` → `whatsnew.js` → `main.js`.
+
+Правила:
+- Новую механику подключать после её зависимостей и до `lesson.js`.
+- `probnik.js`, `achieve.js`, `practice.js` оборачивают функции других модулей — не переставлять их выше оборачиваемых.
+- При изменении любого CSS/JS вручную поднимать `?v=` в `index.html` (иначе Telegram WebView держит старую версию).
+
+## Ключевые модули
+- `js/config.js` — `API_URL`, `DEV_IDS`, `COURSE_URL/NAME`, `CHAT_URL`, `DEMO_URL`, `ALL_FREE`.
+- `js/core.js` — Telegram WebApp, тема, иконки `I`, состояние `S`, `load/save`, `SYNC_KEYS`, помощники `h()`, `$`, `toast`, `openSheet()`, `isStudent()`, `hasFull()`, `allFree()`, CTA курса.
+- `js/main.js` — запуск: `render()`, запрос доступа, загрузка `content/course.json`.
+- `js/lesson.js` — движок урока: `startLesson`, `showStep`, `footer`, `resolve`, `finish`.
+- `js/app.js` — экраны: путь, разделы, модули, лига, награды, вкладки.
+- `js/python.js` — мини-Python (`runPy`) и `esc()`.
+- `js/editor.js` — IDE-окно и ввод кода блоками/с клавиатуры.
+- `js/probnik.js` — «Пробник лайт»; переиспользует движок урока.
+- `js/practice.js`, `js/achieve.js`, `js/stats.js`, `js/streak.js`, `js/whatsnew.js` — фичи поверх ядра.
+
+## Данные
+- `content/course.json`: `sections[] → modules[] → lessons[]`.
+  - урок: `{id, title, file, icon, boss?, paid?}`;
+  - модуль ЕГЭ: `{id:"eN", task:N, title, paid:true, about, lessons:[...]}`;
+  - разделы: `s1` — основы Python (`free`), `s2` — задания ЕГЭ (`ege:true`).
+- `content/eN/lN.json` и `boss.json`: `{id, title, steps:[...]}`.
+- Шаг урока: `type`, `kind`, `title`, `why` (обязательное пояснение), `text`, `options/answer`, `input`, `expectOut`, `code`, спец-поля механики (`ip`, `ns`, `graph`, …).
+- `content/probnik/eN.json`: `{task, train:[100 задач], week:[40 вариантов]}`; задача — `{id, task, src, type, short, full, fullHtml, answer, steps, base}`.
+- `content/practice.json`, `content/course-page.json`.
+
+## Шаблон добавления нового задания/урока
+1. Создать `content/eN/l1..l7.json` + `boss.json` по схеме шагов; в каждом нетривиальном шаге заполнять `why`.
+2. Добавить модуль в `content/course.json` (раздел `s2`), уроки — с `icon`, `file`, `boss` у финального.
+3. Создать `js/<mech>.js`:
+   - шапка-комментарий: режимы и после каких файлов подключать;
+   - префиксы функций/классов (`ip*`, `ip-`, `ns*`, `ns-`, …);
+   - чистые помощники + `if(typeof module!=="undefined") module.exports={...}` при пользе для Node;
+   - DOM-код внутри `if(typeof document!=="undefined"){...}`;
+   - `xxBlock(spec)` — блок для теории/вопроса;
+   - `xxStep(st,b)` — обработчик шага с диспетчером по `st.mode`;
+   - использовать общие `h()`, `haptic()`, `footer()`, `resolve()`, `esc()`.
+4. В `js/lesson.js`: добавить `xx:xxStep` в карту типов в `showStep()`, а блок — в `theoryCard()` и `choice()` (сейчас это отдельные `if(st.ip)`, `if(st.ns)` и т.д.).
+5. Создать `css/<mech>.css` с CSS-переменными темы и префиксными классами; подключить в `index.html`.
+6. Добавить `<script src="js/<mech>.js?v=…">` в нужное место порядка загрузки.
+7. Добавить 10×10 спрайты уроков в `LESSON_SPR` (`js/icons.js`); при необходимости — картинку модуля в `MOD_ART`.
+8. Для пробника: строка в `PB_TASKS`, файл `content/probnik/eN.json`, записи в `PB_LESSON`, `PB_THEORY`, `PB_TAGMSG`.
+9. Если нужны новые модули Python — расширить `js/python.js`.
+10. При необходимости добавить карточку в `js/whatsnew.js` (новый `WN_ID`).
+11. Поднять `?v=` у изменённых CSS/JS.
+12. Коммит: одна фича — один коммит, сообщение по-русски с перечислением слоёв.
+
+## Правила кода
+- Следовать существующему стилю: компактные функции, короткие имена, русские комментарии, префиксы механике.
+- Для DOM использовать `h(tag, attrs, html)`, для текста из JSON — `esc()`.
+- Проверку ответа и футер делать через `footer()` и `resolve()`, не дублировать логику XP/ошибок.
+- Новые поля прогресса добавлять в `SYNC_KEYS` (`core.js`), иначе они не синхронизируются с CloudStorage.
+- `save()` двигает метку синхронизации; для служебных UI-настроек (сворачивание модулей, просмотр раздела) писать в `localStorage` напрямую, как в `app.js`.
+- Не менять порядок monkey-patching-обёрток (`probnik.js`, `achieve.js`, `practice.js`) без проверки всех экранов.
+- Неизвестный `type` шага сейчас не имеет fallback — при добавлении типа обязательно обновить карту в `lesson.js`.
+
+## Известные узкие места
+- Глобальная область и порядок скриптов: риск коллизий имён и тихих поломок.
+- Дублирование проверок блоков в `theoryCard()` и `choice()`.
+- Крупные JSON (уроки графов ~1000–1600 строк; `content/probnik/e13.json` ~827 КБ одной строкой) — грузятся целиком, плохо диффятся.
+- Все CSS/JS загружаются сразу; ручной cache-busting.
+- Захардкоженные даты и конфиг: ЕГЭ `2027-06-01`, конец «Спидрана» `2026-11-01`, старт практики `2026-11-01`.
+- Гейтинг доступа размазан: `ALL_FREE`, `hasFull()`, `isStudent()`, `paid`, `speedOn()`.
+- Нет автотестов; проверка — вручную в браузере/Telegram.
+- Серверная часть и генератор пробника вне репозитория.
+
+## Как проверять изменения
+- Синтаксис: `node --check js/<file>.js`.
+- Чистые помощники: `node -e "const m=require('./js/ip.js'); console.log(m.ipBits8(15))"`.
+- Приложение: поднять локальный сервер (`python -m http.server 8000`) и открыть `http://localhost:8000`; проверить консоль, путь, урок, пробник и мобильную ширину.
+- После правок CSS/JS — убедиться, что `?v=` обновлён.
