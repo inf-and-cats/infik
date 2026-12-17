@@ -1,0 +1,36 @@
+/* Вкладка «Шаблоны»: список заданий и шторка с каркасами и прототипами */
+.tp{display:flex;flex-direction:column;gap:10px}
+.tp-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;padding:12px 14px}
+.tp-card:active{transform:translateY(2px)}
+.tp-badge{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--lime);color:#262b69;font-family:var(--f-display);font-size:28px;line-height:1;box-shadow:0 4px 0 #a9b62a}
+.tp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tp-tx b{font-size:17px;line-height:1.25}
+.tp-tx small{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.tp-go{flex:none;width:22px;height:22px;color:var(--ink-soft)}
+.tp-go svg{display:block;width:100%;height:100%}
+
+/* шторка задания */
+.tp-sheet{display:flex;flex-direction:column;gap:14px}
+.tp-intro{margin:0;font-size:15px;line-height:1.45}
+.tp-group{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tp-group h3{margin:0;font-weight:800;font-size:18px;line-height:1.3;text-wrap:balance}
+.tp-p{margin:0;font-size:15px;line-height:1.45}
+.tp-group code{font-family:var(--f-code);font-size:.9em;font-weight:600;background:var(--surface-2);border:1.5px solid var(--line);border-radius:6px;padding:0 5px;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone;white-space:nowrap;display:inline-block;max-width:100%;overflow-x:auto;vertical-align:bottom;line-height:1.35;scrollbar-width:none}
+.tp-group code::-webkit-scrollbar{display:none}
+
+/* кнопка копирования в шапке IDE */
+.tp-copy svg{width:14px;height:14px}
+.tp-copy.ok{background:var(--good);color:#fff}
+
+/* таблицы и списки из сборника */
+.tp-tblwrap{overflow-x:auto;max-width:100%}
+.tp-tbl{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface)}
+.tp-tbl th,.tp-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;line-height:1.35}
+.tp-tbl th{background:var(--surface-2);font-weight:800;font-size:12px}
+.tp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.45}
+
+/* врезки «ЧТО СПРАШИВАЮТ», «ВАЖНО», «ТИПИЧНЫЕ ОШИБКИ» */
+.tp-note{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.tp-noteh{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--purple-ink)}
+.tp-note p{margin:0;font-size:14px;line-height:1.45}
+.tp-note .tp-list{font-size:14px}

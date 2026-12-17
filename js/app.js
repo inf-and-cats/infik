@@ -31,9 +31,9 @@ function render(){
   const fb=$("#firebtn"); if(fb) fb.onclick=openStreak;
   const cb=$("#chatbtn"); if(cb) cb.onclick=openChat;
   const gb=$("#gearbtn"); if(gb) gb.onclick=openSettings;
-  if(S.tab==="speed") renderSpeed(app); else if(S.tab==="practice") renderPractice(app); else if(S.tab==="league") renderLeague(app); else if(S.tab==="materials") renderMaterials(app); else if(S.tab==="course") renderCoursePage(app); else renderPath(app);
+  if(S.tab==="speed") renderSpeed(app); else if(S.tab==="practice") renderPractice(app); else if(S.tab==="templates") renderTemplates(app); else if(S.tab==="league") renderLeague(app); else if(S.tab==="materials") renderMaterials(app); else if(S.tab==="course") renderCoursePage(app); else renderPath(app);
   const tabs=$("#tabs"); tabs.innerHTML="";
-  [["path","Путь",tabIcon("path")],["speed","Спидран",tabIcon("fire")],["practice","Практика",tabIcon("code")],["materials","Материалы",tabIcon("book")],["league","Лига",tabIcon("trophy")],["course","Курс",tabIcon("cap")]].filter(([id])=>(id!=="speed"||speedOn())&&(id!=="practice"||practiceOn())&&(id!=="course"||courseOn())&&(id!=="materials"||MATERIALS_TAB)).forEach(([id,name,ic])=>{
+  [["path","Путь",tabIcon("path")],["speed","Спидран",tabIcon("fire")],["practice","Практика",tabIcon("code")],["templates","Шаблоны",tabIcon("templates")],["materials","Материалы",tabIcon("book")],["league","Лига",tabIcon("trophy")],["course","Курс",tabIcon("cap")]].filter(([id])=>(id!=="speed"||speedOn())&&(id!=="practice"||practiceOn())&&(id!=="course"||courseOn())&&(id!=="materials"||MATERIALS_TAB)).forEach(([id,name,ic])=>{
     const b=h("button",{role:"tab","aria-selected":String(S.tab===id),type:"button"},ic+name);
     b.onclick=()=>{S.tab=id;save();render();window.scrollTo(0,0);}; tabs.appendChild(b); });
   demoBar();
@@ -44,6 +44,7 @@ const TAB_PX={
  fire:[".....#......",".....##.....","....###..#..","....####.#..","...#######..","..########..","..###o#####.",".###ooo####.",".##ooooo###.",".##ooooo###.","..##ooo###..","...######..."],
  code:["............","############","#..........#","#.#........#","#..#.......#","#...#......#","#..#.......#","#.#..oooo..#","#..........#","############","............","............"],
  book:["............",".##......##.","#..##..##..#","#.oo.##.oo.#","#....##....#","#.oo.##.oo.#","#....##....#","#.oo.##.oo.#","#....##....#",".##..##..##.","...##..##...","............"],
+ templates:["............",".#########..",".#.......#..",".#.oooo..#..",".#.......#..",".#.oooo..#..",".#.......#..",".#.oooo..#..",".#.......#..",".#########..","............","............"],
  trophy:["............","..########..","#.#o######.#","#.#o######.#",".##o#######.","...######...","....####....",".....##.....",".....##.....","...######...","...######...","............"],
  cap:["............",".....##.....","...######...",".##########.","############",".##########o","...######..o","...######..o","...######.oo","....####..oo","............","............"]
 };
